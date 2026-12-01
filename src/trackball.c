@@ -16,6 +16,17 @@ enum direction {
 };
 
 #define TRACKBALL_NODE DT_DRV_INST(0)
+#define REPORT_MS 8
+#define OUTPUT_MS 2
+#define OUTPUT_PARTS (REPORT_MS / OUTPUT_MS)
+#define SLOW_INTERVAL_MS DT_PROP_BY_IDX(TRACKBALL_NODE, acceleration_curve, \
+				       UTIL_DEC(UTIL_DEC(DT_PROP_LEN(TRACKBALL_NODE, acceleration_curve))))
+#define RESET_MS DT_PROP(TRACKBALL_NODE, acceleration_reset_ms)
+#define GLIDE_INTERVAL_MS DT_PROP(TRACKBALL_NODE, glide_max_interval_ms)
+#define GLIDE_DELAY_MS DT_PROP(TRACKBALL_NODE, glide_start_delay_ms)
+#define GLIDE_START_PERCENT DT_PROP(TRACKBALL_NODE, glide_start_percent)
+#define GLIDE_MAX_DELTA DT_PROP(TRACKBALL_NODE, glide_max_delta)
+#define GLIDE_SCALE 10000
 
 #define SENSOR_SPEC(node_id, property, index) GPIO_DT_SPEC_GET_BY_IDX(node_id, property, index),
 
@@ -25,51 +36,287 @@ static const struct gpio_dt_spec sensors[] = {
 
 BUILD_ASSERT(ARRAY_SIZE(sensors) == DIRECTION_COUNT);
 
+/* Each property lists pairs of increasing times and non-increasing gains. */
+#define CHECK_CURVE_ORDER(node, prop, idx)                                                          \
+	BUILD_ASSERT((idx) < 2 ||                                                                   \
+		     ((idx) % 2 == 0 ? DT_PROP_BY_IDX(node, prop, idx) >                             \
+					    DT_PROP_BY_IDX(node, prop, UTIL_DEC(UTIL_DEC(idx))) :       \
+				       DT_PROP_BY_IDX(node, prop, idx) <=                           \
+					    DT_PROP_BY_IDX(node, prop, UTIL_DEC(UTIL_DEC(idx)))),      \
+		     "Curve times must increase and gains must not increase");
+
+#define CHECK_ACCELERATION_CELL(node, prop, idx)                                                    \
+	CHECK_CURVE_ORDER(node, prop, idx)                                                          \
+	BUILD_ASSERT(DT_PROP_BY_IDX(node, prop, idx) >= 1 &&                                         \
+		     DT_PROP_BY_IDX(node, prop, idx) <= ((idx) % 2 == 0 ? 1000 : 32),                \
+		     "Acceleration curve interval or gain is out of range");
+
+#define CHECK_GLIDE_CELL(node, prop, idx)                                                           \
+	CHECK_CURVE_ORDER(node, prop, idx)                                                          \
+	BUILD_ASSERT(DT_PROP_BY_IDX(node, prop, idx) <= ((idx) % 2 == 0 ? 1000 : GLIDE_SCALE),       \
+		     "Glide curve time or gain is out of range");
+
+#define CHECK_PAIR_COUNT(prop)                                                                      \
+	BUILD_ASSERT(DT_PROP_LEN(TRACKBALL_NODE, prop) >= 4 &&                                        \
+		     DT_PROP_LEN(TRACKBALL_NODE, prop) % 2 == 0,                                     \
+		     "A trackball curve needs at least two complete pairs")
+
+CHECK_PAIR_COUNT(acceleration_curve);
+CHECK_PAIR_COUNT(glide_curve);
+DT_FOREACH_PROP_ELEM(TRACKBALL_NODE, acceleration_curve, CHECK_ACCELERATION_CELL)
+DT_FOREACH_PROP_ELEM(TRACKBALL_NODE, glide_curve, CHECK_GLIDE_CELL)
+BUILD_ASSERT(DT_PROP_BY_IDX(TRACKBALL_NODE, glide_curve, 0) == 0 &&
+	     DT_PROP_BY_IDX(TRACKBALL_NODE, glide_curve, 1) == GLIDE_SCALE &&
+	     DT_PROP_LAST(TRACKBALL_NODE, glide_curve) == 0,
+	     "Glide must start at full gain at time zero and end at zero gain");
+BUILD_ASSERT(RESET_MS > 0 && RESET_MS <= 1000);
+BUILD_ASSERT(GLIDE_INTERVAL_MS > 0 && GLIDE_INTERVAL_MS <= 1000 && GLIDE_DELAY_MS <= 1000);
+BUILD_ASSERT(GLIDE_START_PERCENT > 0 && GLIDE_START_PERCENT <= 100);
+BUILD_ASSERT(GLIDE_MAX_DELTA > 0 && GLIDE_MAX_DELTA <= 1024);
+
+struct axis_timing {
+	atomic_t last_step_ms;
+	atomic_t interval_ms;
+};
+
 static atomic_t horizontal_steps;
 static atomic_t vertical_steps;
+static struct axis_timing horizontal_timing = {.interval_ms = ATOMIC_INIT(SLOW_INTERVAL_MS)};
+static struct axis_timing vertical_timing = {.interval_ms = ATOMIC_INIT(SLOW_INTERVAL_MS)};
+static atomic_t last_step_ms;
+static atomic_t motion_restarted;
 static struct gpio_callback sensor_callback;
 
-static int32_t pointer_gain(int32_t x, int32_t y)
+static int32_t filtered_interval;
+static bool bypassed_curve;
+static int32_t glide_x;
+static int32_t glide_y;
+static uint16_t glide_elapsed_ms;
+
+static int32_t max_axis(int32_t x, int32_t y)
 {
-	if (zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer))) ||
-	    zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(scroll_layer)))) {
-		return 1;
-	}
-
-	if (zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(precision_layer)))) {
-		return 2;
-	}
-
-	/* Use the faster axis to apply the same gain in both directions. */
-	int32_t speed = MAX(MAX(x, -x), MAX(y, -y));
-
-	return CLAMP(speed + 1, 2, 8);
+	return MAX(MAX(x, -x), MAX(y, -y));
 }
+
+static const int32_t acceleration_curve[] = DT_PROP(TRACKBALL_NODE, acceleration_curve);
+static const int32_t glide_curve[] = DT_PROP(TRACKBALL_NODE, glide_curve);
+
+static int32_t interpolate_curve(const int32_t *curve, size_t count, int32_t time_x2)
+{
+	for (size_t i = 2; i < count; i += 2) {
+		int32_t end = 2 * curve[i];
+
+		if (time_x2 <= end) {
+			int32_t width = end - 2 * curve[i - 2];
+			int32_t remaining = MIN(end - time_x2, width);
+			int32_t gain_drop = curve[i - 1] - curve[i + 1];
+
+			return curve[i + 1] + DIV_ROUND_CLOSEST(gain_drop * remaining, width);
+		}
+	}
+
+	return curve[count - 1];
+}
+
+static int32_t curve_gain(int32_t interval)
+{
+	int32_t sample = 2 * interval;
+
+	/* Drop gain faster when the ball slows down. */
+	if (filtered_interval == 0 || interval >= SLOW_INTERVAL_MS) {
+		filtered_interval = sample;
+	} else if (sample > filtered_interval) {
+		filtered_interval = (filtered_interval + 3 * sample + 3) / 4;
+	} else {
+		filtered_interval = (filtered_interval + sample + 1) / 2;
+	}
+
+	return interpolate_curve(acceleration_curve, ARRAY_SIZE(acceleration_curve), filtered_interval);
+}
+
+static int32_t motion_interval(int32_t x, int32_t y)
+{
+	/* Count the faster axis once. Use its gain on both axes to preserve direction. */
+	int32_t horizontal = x != 0 ? atomic_get(&horizontal_timing.interval_ms) : SLOW_INTERVAL_MS;
+	int32_t vertical = y != 0 ? atomic_get(&vertical_timing.interval_ms) : SLOW_INTERVAL_MS;
+
+	return MIN(horizontal, vertical);
+}
+
+static bool scrolling(void)
+{
+	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer))) ||
+	       zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(scroll_layer)));
+}
+
+static bool precision_mode(void)
+{
+	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(precision_layer)));
+}
+
+static int32_t initial_glide_delta(int32_t delta, int32_t divisor)
+{
+	int32_t magnitude = delta < 0 ? -delta : delta;
+	int32_t scaled = MIN(magnitude / divisor, magnitude * GLIDE_START_PERCENT / 100);
+
+	return delta < 0 ? -scaled : scaled;
+}
+
+static int32_t glide_gain(uint16_t elapsed_ms)
+{
+	return interpolate_curve(glide_curve, ARRAY_SIZE(glide_curve), 2 * elapsed_ms);
+}
+
+static void scale_motion(int32_t *x, int32_t *y, bool scroll, bool precision)
+{
+	bool restarted = atomic_clear(&motion_restarted);
+	bool reset = restarted || bypassed_curve;
+	int32_t interval = reset ? SLOW_INTERVAL_MS : motion_interval(*x, *y);
+
+	bypassed_curve = scroll || precision;
+
+	if (reset || bypassed_curve) {
+		filtered_interval = 0;
+		glide_x = 0;
+		glide_y = 0;
+	}
+
+	if (scroll || precision) {
+		int32_t gain = scroll ? 1 : 2;
+
+		*x *= gain;
+		*y *= gain;
+		return;
+	}
+
+	if (*x != 0 || *y != 0) {
+		int32_t gain = curve_gain(interval);
+
+		*x *= gain;
+		*y *= gain;
+		int32_t divisor = MAX(1, DIV_ROUND_UP(max_axis(*x, *y), GLIDE_MAX_DELTA));
+
+		glide_x = interval <= GLIDE_INTERVAL_MS ? initial_glide_delta(*x, divisor) : 0;
+		glide_y = interval <= GLIDE_INTERVAL_MS ? initial_glide_delta(*y, divisor) : 0;
+		glide_elapsed_ms = 0;
+	} else if ((glide_x != 0 || glide_y != 0) &&
+		   k_uptime_get_32() - (uint32_t)atomic_get(&last_step_ms) > GLIDE_DELAY_MS) {
+		int32_t gain_now = glide_gain(glide_elapsed_ms);
+
+		*x = glide_x * gain_now / GLIDE_SCALE;
+		*y = glide_y * gain_now / GLIDE_SCALE;
+		glide_elapsed_ms += REPORT_MS;
+
+		int32_t next_gain = glide_gain(glide_elapsed_ms);
+
+		if (max_axis(glide_x, glide_y) * next_gain < GLIDE_SCALE) {
+			glide_x = 0;
+			glide_y = 0;
+		}
+	}
+}
+
+static void send_motion(int32_t x, int32_t y)
+{
+	const struct device *dev = DEVICE_DT_GET(TRACKBALL_NODE);
+
+	if (x != 0) {
+		input_report_rel(dev, INPUT_REL_X, x, y == 0, K_FOREVER);
+	}
+	if (y != 0) {
+		input_report_rel(dev, INPUT_REL_Y, y, true, K_FOREVER);
+	}
+}
+
+static int32_t pending_x;
+static int32_t pending_y;
+static uint8_t output_parts;
+
+static int32_t split_delta(int32_t delta, uint8_t parts)
+{
+	/* Send the first count now, even when the delta is smaller than the number of parts. */
+	return delta >= 0 ? DIV_ROUND_UP(delta, parts) : -DIV_ROUND_UP(-delta, parts);
+}
+
+static void send_output_part(struct k_work *work)
+{
+	int32_t x;
+	int32_t y;
+
+	if (scrolling() || precision_mode()) {
+		pending_x = 0;
+		pending_y = 0;
+		output_parts = 0;
+		return;
+	}
+
+	x = split_delta(pending_x, output_parts);
+	y = split_delta(pending_y, output_parts);
+	pending_x -= x;
+	pending_y -= y;
+	output_parts--;
+
+	send_motion(x, y);
+	if (output_parts > 0 && (pending_x != 0 || pending_y != 0)) {
+		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(OUTPUT_MS));
+	}
+}
+
+static K_WORK_DELAYABLE_DEFINE(output_work, send_output_part);
 
 static void report_steps(struct k_work *work)
 {
-	const struct device *dev = DEVICE_DT_GET(TRACKBALL_NODE);
 	int32_t x = atomic_set(&horizontal_steps, 0);
 	int32_t y = atomic_set(&vertical_steps, 0);
-	int32_t gain = pointer_gain(x, y);
+	bool scroll = scrolling();
+	bool precision = precision_mode();
 
-	ARG_UNUSED(work);
+	scale_motion(&x, &y, scroll, precision);
 
-	if (x != 0) {
-		input_report_rel(dev, INPUT_REL_X, x * gain, y == 0, K_FOREVER);
+	if (scroll || precision) {
+		send_motion(x, y);
+	} else if (x != 0 || y != 0) {
+		pending_x += x;
+		pending_y += y;
+		output_parts = OUTPUT_PARTS;
+		k_work_schedule(&output_work, K_NO_WAIT);
 	}
-	if (y != 0) {
-		input_report_rel(dev, INPUT_REL_Y, y * gain, true, K_FOREVER);
+	if (glide_x != 0 || glide_y != 0) {
+		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(REPORT_MS));
 	}
 }
 
 static K_WORK_DELAYABLE_DEFINE(report_work, report_steps);
+
+static void capture_interval(struct axis_timing *timing, uint32_t now)
+{
+	uint32_t previous = atomic_set(&timing->last_step_ms, now);
+
+	if (now != previous) {
+		uint32_t interval = previous ? now - previous : SLOW_INTERVAL_MS;
+		atomic_set(&timing->interval_ms, MIN(interval, SLOW_INTERVAL_MS));
+	}
+}
 
 static void capture_steps(const struct device *port, struct gpio_callback *callback,
 			  gpio_port_pins_t pins)
 {
 	ARG_UNUSED(port);
 	ARG_UNUSED(callback);
+
+	uint32_t now = k_uptime_get_32();
+	uint32_t previous = atomic_set(&last_step_ms, now);
+
+	if (!previous || now - previous >= RESET_MS) {
+		atomic_set(&motion_restarted, 1);
+	}
+
+	if (pins & (BIT(sensors[LEFT].pin) | BIT(sensors[RIGHT].pin))) {
+		capture_interval(&horizontal_timing, now);
+	}
+	if (pins & (BIT(sensors[UP].pin) | BIT(sensors[DOWN].pin))) {
+		capture_interval(&vertical_timing, now);
+	}
 
 	if (pins & BIT(sensors[LEFT].pin)) {
 		atomic_dec(&horizontal_steps);
@@ -84,7 +331,7 @@ static void capture_steps(const struct device *port, struct gpio_callback *callb
 		atomic_inc(&vertical_steps);
 	}
 
-	k_work_schedule(&report_work, K_MSEC(8));
+	k_work_schedule(&report_work, K_MSEC(REPORT_MS));
 }
 
 static int trackball_init(const struct device *dev)

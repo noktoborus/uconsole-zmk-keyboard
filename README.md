@@ -39,9 +39,41 @@ Press Fn+G to turn gamepad mode on or off. The D-pad drives the two
 gamepad axes. A, B, X, Y, Select, Start, L and R send buttons 1 through 8.
 The trackball still moves the pointer.
 
-The pointer moves farther per step when you spin the ball faster.
+The trackball raises the gain from 3 to 16 as the ball moves faster.
+It measures each axis on its own and starts at low gain after a pause.
+A fast flick adds a short glide.
+
 Fn + trackball click toggles precision mode. Hold Fn to scroll. Select
 also scrolls when gamepad mode is off.
+
+### Tune the trackball in Devicetree
+
+Put the settings in a file such as `trackball.overlay`. Pass
+`-DEXTRA_DTC_OVERLAY_FILE=/path/to/trackball.overlay` after `--` in the
+west build command. Rebuild and flash to apply the settings.
+
+```dts
+&trackball {
+    /* Sensor interval in ms, then cursor gain. */
+    acceleration-curve = <4 16>, <8 11>, <12 8>, <16 6>,
+                         <20 5>, <28 4>, <40 3>;
+    acceleration-reset-ms = <40>;
+
+    /* Time from the first glide report in ms, then gain out of 10000. */
+    glide-curve = <0 10000>, <8 5000>, <16 2500>, <24 1250>,
+                  <32 625>, <40 313>, <48 0>;
+    glide-max-interval-ms = <12>;
+    glide-start-delay-ms = <14>;
+    glide-start-percent = <50>;
+    glide-max-delta = <32>;
+};
+```
+
+These are the defaults for normal pointer motion. Each curve needs
+at least two pairs.
+Times must increase and gains can stay the same or fall. The glide
+curve starts at full gain at time zero and ends at zero gain. Reports
+sample it every 8 ms.
 
 ## Hardware checks
 
@@ -62,7 +94,7 @@ recovery to QMK.
 
 ## Work after the base build
 
-- Compare trackball response with QMK. Add inertia if needed.
+- Compare trackball response with QMK.
 - Restore lock, idle fades, and key press boost as needed.
 - Check whether there is room for Studio and its settings partition.
   Host control of the trackball and backlight needs its own interface.

@@ -7,3 +7,42 @@ properties:
     type: phandle-array
     required: true
     description: GPIOs for left, right, up, and down, in that order.
+
+  acceleration-curve:
+    type: array
+    default: [4, 16, 8, 11, 12, 8, 16, 6, 20, 5, 28, 4, 40, 3]
+    description: |
+      Pairs of sensor interval in milliseconds and cursor gain. Intervals
+      must increase and gains must stay the same or fall.
+
+  acceleration-reset-ms:
+    type: int
+    default: 40
+    description: A pause of this length in milliseconds resets acceleration.
+
+  glide-curve:
+    type: array
+    default: [0, 10000, 8, 5000, 16, 2500, 24, 1250, 32, 625, 40, 313, 48, 0]
+    description: |
+      Pairs of time since the first glide report in milliseconds and gain
+      in units of 1/10000. Use 10000 at time zero and end at zero gain.
+
+  glide-max-interval-ms:
+    type: int
+    default: 12
+    description: Largest sensor interval in milliseconds that can start a glide.
+
+  glide-start-delay-ms:
+    type: int
+    default: 14
+    description: Time the ball must be idle before glide starts, in milliseconds.
+
+  glide-start-percent:
+    type: int
+    default: 50
+    description: First glide report as a percent of the last motion report.
+
+  glide-max-delta:
+    type: int
+    default: 32
+    description: Limit for either axis of the first glide report, in HID counts.
