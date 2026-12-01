@@ -75,6 +75,13 @@ Times must increase and gains can stay the same or fall. The glide
 curve starts at full gain at time zero and ends at zero gain. Reports
 sample it every 8 ms.
 
+## Backlight
+
+Fn+Space cycles brightness. After five seconds with no key or trackball
+activity, the backlight fades from the chosen level to off over two
+seconds. A key press or trackball movement restores the chosen level
+at once. A held key keeps it lit.
+
 ## Hardware checks
 
 Keep a working QMK image and an external input method at hand.
@@ -95,6 +102,6 @@ recovery to QMK.
 ## Work after the base build
 
 - Compare trackball response with QMK.
-- Restore lock, idle fades, and key press boost as needed.
+- Restore lock and key press boost as needed.
 - Check whether there is room for Studio and its settings partition.
   Host control of the trackball and backlight needs its own interface.

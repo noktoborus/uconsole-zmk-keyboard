@@ -1,5 +1,7 @@
 #define DT_DRV_COMPAT clockworkpi_uconsole_trackball
 
+#include "backlight.h"
+
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/input/input.h>
@@ -306,6 +308,8 @@ static void capture_steps(const struct device *port, struct gpio_callback *callb
 
 	uint32_t now = k_uptime_get_32();
 	uint32_t previous = atomic_set(&last_step_ms, now);
+
+	uconsole_backlight_activity(now);
 
 	if (!previous || now - previous >= RESET_MS) {
 		atomic_set(&motion_restarted, 1);

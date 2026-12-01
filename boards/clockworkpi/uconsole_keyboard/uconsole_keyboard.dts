@@ -24,7 +24,7 @@
 	};
 
 	keyboard_backlight: keyboard-backlight {
-		compatible = "pwm-leds";
+		compatible = "clockworkpi,uconsole-backlight";
 
 		keys {
 			pwms = <&pwm1 1 PWM_USEC(200) PWM_POLARITY_NORMAL>;

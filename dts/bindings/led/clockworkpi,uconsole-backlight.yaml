@@ -1,0 +1,3 @@
+description: PWM keyboard backlight with idle fading
+compatible: "clockworkpi,uconsole-backlight"
+include: pwm-leds.yaml
