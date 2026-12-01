@@ -1,4 +1,5 @@
 #include <behaviors.dtsi>
+#include <dt-bindings/uconsole/gamepad.h>
 #include <dt-bindings/zmk/backlight.h>
 #include <dt-bindings/zmk/input_transform.h>
 #include <dt-bindings/zmk/keys.h>
@@ -7,6 +8,11 @@
 
 / {
     behaviors {
+        gp: gamepad {
+            compatible = "clockworkpi,uconsole-gamepad";
+            #binding-cells = <1>;
+        };
+
         volume: volume {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
@@ -62,7 +68,7 @@
             >;
         };
 
-        fn {
+        fn_layer: fn {
             bindings = <
                 &kp PG_UP  &trans  &trans  &trans  &kp HOME  &kp END
                 &trans  &trans  &trans  &tog 3  &kp PG_DN  &trans
@@ -72,7 +78,7 @@
                 &kp F9  &kp F10  &kp DEL  &kp CAPS  &trans  &trans
                 &trans  &trans  &trans  &trans  &kp PG_UP  &kp INS
                 &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &kp HOME  &kp END  &kp PG_DN  &trans
+                &trans  &tog 4  &kp HOME  &kp END  &kp PG_DN  &trans
                 &trans  &trans  &trans  &trans  &kp C_AC_CUT  &kp C_AC_COPY
                 &kp C_AC_PASTE  &trans  &trans  &trans  &kp C_BRI_DN  &kp C_BRI_UP
                 &trans  &sys_reset  &trans  &kp LGUI  &bl BL_CYCLE  &kp RGUI
@@ -80,7 +86,7 @@
             >;
         };
 
-        scroll {
+        scroll_layer: scroll {
             bindings = <
                 &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
@@ -98,11 +104,29 @@
             >;
         };
 
-        precision {
+        precision_layer: precision {
             bindings = <
                 &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans
+            >;
+        };
+
+        gamepad_layer: gamepad {
+            bindings = <
+                &gp GP_UP  &gp GP_L  &gp GP_Y  &gp GP_X  &gp GP_LEFT  &gp GP_RIGHT
+                &gp GP_R  &gp GP_B  &gp GP_A  &trans  &gp GP_DOWN  &trans
+                &gp GP_SELECT  &gp GP_START  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
