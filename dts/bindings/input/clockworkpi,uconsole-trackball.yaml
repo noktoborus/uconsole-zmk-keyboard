@@ -1,0 +1,9 @@
+description: ClockworkPi uConsole trackball with four direction sensors
+compatible: "clockworkpi,uconsole-trackball"
+include: base.yaml
+
+properties:
+  direction-gpios:
+    type: phandle-array
+    required: true
+    description: GPIOs for left, right, up, and down, in that order.

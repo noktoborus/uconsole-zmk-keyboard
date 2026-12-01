@@ -1,0 +1,178 @@
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <physical_layouts.dtsi>
+
+/ {
+	keys_composite: keys-composite {
+		compatible = "zmk,kscan-composite";
+		rows = <11>;
+		columns = <8>;
+
+		scan-0 {
+			kscan = <&direct0>;
+			row-offset = <0>;
+		};
+		scan-1 {
+			kscan = <&direct1>;
+			row-offset = <1>;
+		};
+		scan-2 {
+			kscan = <&direct2>;
+			row-offset = <2>;
+		};
+		scan-3 {
+			kscan = <&key_matrix>;
+			row-offset = <3>;
+		};
+	};
+
+	direct0: direct-0 {
+		compatible = "zmk,kscan-gpio-direct";
+		input-gpios = <&gpiob 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	direct1: direct-1 {
+		compatible = "zmk,kscan-gpio-direct";
+		input-gpios = <&gpiob 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpiob 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	direct2: direct-2 {
+		compatible = "zmk,kscan-gpio-direct";
+		input-gpios = <&gpioc 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	key_matrix: key-matrix {
+		compatible = "zmk,kscan-gpio-matrix";
+		diode-direction = "row2col";
+		row-gpios = <&gpioa 0 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 1 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 2 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 3 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 4 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 5 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 6 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>,
+			<&gpioa 7 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+		col-gpios = <&gpioc 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+			<&gpioc 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	uconsole_transform: matrix-transform {
+		compatible = "zmk,matrix-transform";
+		rows = <11>;
+		columns = <8>;
+		map = <
+			RC(0, 0) RC(1, 5) RC(0, 7) RC(0, 6) RC(0, 2) RC(0, 3) RC(1, 7) RC(0, 5)
+			RC(0, 4) RC(2, 0) RC(0, 1) RC(5, 2) RC(3, 0) RC(3, 1) RC(3, 2) RC(3, 4)
+			RC(3, 5) RC(9, 4) RC(3, 6) RC(3, 7) RC(9, 5) RC(3, 3) RC(4, 0) RC(4, 1)
+			RC(4, 2) RC(4, 3) RC(4, 4) RC(4, 5) RC(4, 6) RC(4, 7) RC(5, 0) RC(5, 1)
+			RC(10, 0) RC(5, 3) RC(6, 0) RC(6, 1) RC(6, 2) RC(6, 3) RC(6, 4) RC(6, 5)
+			RC(6, 6) RC(6, 7) RC(7, 0) RC(7, 1) RC(9, 7) RC(7, 2) RC(7, 3) RC(7, 4)
+			RC(7, 5) RC(7, 6) RC(7, 7) RC(8, 0) RC(8, 1) RC(8, 2) RC(9, 6) RC(10, 1)
+			RC(1, 0) RC(8, 3) RC(8, 4) RC(8, 5) RC(8, 6) RC(8, 7) RC(9, 0) RC(9, 1)
+			RC(9, 2) RC(9, 3) RC(1, 1) RC(10, 2) RC(1, 2) RC(1, 4) RC(10, 4) RC(1, 6)
+			RC(1, 3) RC(10, 3)
+		>;
+	};
+
+	uconsole_layout: physical-layout {
+		compatible = "zmk,physical-layout";
+		display-name = "uConsole";
+		kscan = <&keys_composite>;
+		transform = <&uconsole_transform>;
+		keys =
+			  <&key_physical_attrs 100 100 100 0 0 0 0>
+			, <&key_physical_attrs 100 100 325 0 0 0 0>
+			, <&key_physical_attrs 100 100 900 0 0 0 0>
+			, <&key_physical_attrs 100 100 1000 0 0 0 0>
+			, <&key_physical_attrs 100 100 25 100 0 0 0>
+			, <&key_physical_attrs 100 100 175 100 0 0 0>
+			, <&key_physical_attrs 100 100 375 100 0 0 0>
+			, <&key_physical_attrs 100 100 950 100 0 0 0>
+			, <&key_physical_attrs 100 100 1050 100 0 0 0>
+			, <&key_physical_attrs 100 100 725 50 0 0 0>
+			, <&key_physical_attrs 100 100 100 200 0 0 0>
+			, <&key_physical_attrs 150 100 0 350 0 0 0>
+			, <&key_physical_attrs 150 100 200 350 0 0 0>
+			, <&key_physical_attrs 150 100 350 350 0 0 0>
+			, <&key_physical_attrs 100 100 600 350 0 0 0>
+			, <&key_physical_attrs 100 100 700 350 0 0 0>
+			, <&key_physical_attrs 100 100 800 350 0 0 0>
+			, <&key_physical_attrs 100 100 900 350 0 0 0>
+			, <&key_physical_attrs 100 100 1000 350 0 0 0>
+			, <&key_physical_attrs 100 100 1100 350 0 0 0>
+			, <&key_physical_attrs 100 100 1200 350 0 0 0>
+			, <&key_physical_attrs 100 100 50 450 0 0 0>
+			, <&key_physical_attrs 100 100 150 450 0 0 0>
+			, <&key_physical_attrs 100 100 250 450 0 0 0>
+			, <&key_physical_attrs 100 100 350 450 0 0 0>
+			, <&key_physical_attrs 100 100 450 450 0 0 0>
+			, <&key_physical_attrs 100 100 550 450 0 0 0>
+			, <&key_physical_attrs 100 100 650 450 0 0 0>
+			, <&key_physical_attrs 100 100 750 450 0 0 0>
+			, <&key_physical_attrs 100 100 850 450 0 0 0>
+			, <&key_physical_attrs 100 100 950 450 0 0 0>
+			, <&key_physical_attrs 100 100 1050 450 0 0 0>
+			, <&key_physical_attrs 150 100 1150 450 0 0 0>
+			, <&key_physical_attrs 125 100 0 550 0 0 0>
+			, <&key_physical_attrs 100 100 125 550 0 0 0>
+			, <&key_physical_attrs 100 100 225 550 0 0 0>
+			, <&key_physical_attrs 100 100 325 550 0 0 0>
+			, <&key_physical_attrs 100 100 425 550 0 0 0>
+			, <&key_physical_attrs 100 100 525 550 0 0 0>
+			, <&key_physical_attrs 100 100 625 550 0 0 0>
+			, <&key_physical_attrs 100 100 725 550 0 0 0>
+			, <&key_physical_attrs 100 100 825 550 0 0 0>
+			, <&key_physical_attrs 100 100 925 550 0 0 0>
+			, <&key_physical_attrs 100 100 1025 550 0 0 0>
+			, <&key_physical_attrs 100 100 50 650 0 0 0>
+			, <&key_physical_attrs 100 100 150 650 0 0 0>
+			, <&key_physical_attrs 100 100 250 650 0 0 0>
+			, <&key_physical_attrs 100 100 350 650 0 0 0>
+			, <&key_physical_attrs 100 100 450 650 0 0 0>
+			, <&key_physical_attrs 100 100 550 650 0 0 0>
+			, <&key_physical_attrs 100 100 650 650 0 0 0>
+			, <&key_physical_attrs 100 100 750 650 0 0 0>
+			, <&key_physical_attrs 100 100 850 650 0 0 0>
+			, <&key_physical_attrs 100 100 950 650 0 0 0>
+			, <&key_physical_attrs 100 100 1050 650 0 0 0>
+			, <&key_physical_attrs 175 100 1150 650 0 0 0>
+			, <&key_physical_attrs 150 100 0 750 0 0 0>
+			, <&key_physical_attrs 100 100 150 750 0 0 0>
+			, <&key_physical_attrs 100 100 250 750 0 0 0>
+			, <&key_physical_attrs 100 100 350 750 0 0 0>
+			, <&key_physical_attrs 100 100 450 750 0 0 0>
+			, <&key_physical_attrs 100 100 550 750 0 0 0>
+			, <&key_physical_attrs 100 100 650 750 0 0 0>
+			, <&key_physical_attrs 100 100 750 750 0 0 0>
+			, <&key_physical_attrs 100 100 850 750 0 0 0>
+			, <&key_physical_attrs 100 100 950 750 0 0 0>
+			, <&key_physical_attrs 175 100 1050 750 0 0 0>
+			, <&key_physical_attrs 125 100 50 850 0 0 0>
+			, <&key_physical_attrs 150 100 175 850 0 0 0>
+			, <&key_physical_attrs 125 100 325 850 0 0 0>
+			, <&key_physical_attrs 375 100 450 850 0 0 0>
+			, <&key_physical_attrs 125 100 825 850 0 0 0>
+			, <&key_physical_attrs 125 100 950 850 0 0 0>
+			, <&key_physical_attrs 100 100 1075 850 0 0 0>
+			;
+	};
+};

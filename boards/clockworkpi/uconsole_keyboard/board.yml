@@ -1,0 +1,6 @@
+board:
+  name: uconsole_keyboard
+  full_name: ClockworkPi uConsole keyboard
+  vendor: clockworkpi
+  socs:
+    - name: stm32f103xb
