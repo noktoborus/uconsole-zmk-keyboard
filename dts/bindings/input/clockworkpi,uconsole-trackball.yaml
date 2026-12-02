@@ -10,7 +10,7 @@ properties:
 
   acceleration-curve:
     type: array
-    default: [4, 16, 8, 11, 12, 8, 16, 6, 20, 5, 28, 4, 40, 3]
+    default: [4, 32, 6, 21, 8, 14, 12, 8, 16, 6, 20, 5, 28, 4, 40, 3]
     description: |
       Pairs of sensor interval in milliseconds and cursor gain. Intervals
       must increase and gains must stay the same or fall.
