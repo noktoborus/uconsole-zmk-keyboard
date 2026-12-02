@@ -1,0 +1,3 @@
+description: Lower volume or raise it while Shift is held
+compatible: "clockworkpi,uconsole-volume"
+include: zero_param.yaml

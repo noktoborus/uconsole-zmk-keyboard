@@ -1,6 +1,6 @@
 if(CONFIG_BOARD_UCONSOLE_KEYBOARD)
   target_include_directories(app PRIVATE include)
-  target_sources(app PRIVATE src/trackball.c src/gamepad.c src/lock.c)
+  target_sources(app PRIVATE src/trackball.c src/gamepad.c src/lock.c src/volume.c)
   zephyr_link_libraries(-Wl,--wrap=raise_zmk_position_state_changed)
   if(CONFIG_LTO)
     # GCC can emit memset calls after the linker reads the libraries.

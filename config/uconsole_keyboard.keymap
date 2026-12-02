@@ -28,10 +28,8 @@
         };
 
         volume: volume {
-            compatible = "zmk,behavior-mod-morph";
+            compatible = "clockworkpi,uconsole-volume";
             #binding-cells = <0>;
-            bindings = <&kp C_VOL_DN>, <&kp C_VOL_UP>;
-            mods = <(MOD_LSFT | MOD_RSFT)>;
         };
 
         select_scroll: select-scroll {
