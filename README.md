@@ -25,5 +25,8 @@ dfu-util -w -d 1eaf:0003 -a 2 -D build/zephyr/zmk.bin -R
 
 - [Change the keymap](docs/keymap.md)
 - [Add or remove layers](docs/layers.md)
+- [Custom keymap layer example](docs/keymap-layer.md)
+- [Recover the keyboard firmware](docs/unbrick.md)
 - [Trackball acceleration](docs/trackball.md)
+- [Change the trackball scroll key](docs/trackball-scroll.md)
 - [Disable the touchscreen with Fn+Esc in Sway](docs/sway.md)

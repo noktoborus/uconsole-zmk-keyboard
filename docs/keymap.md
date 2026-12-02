@@ -22,14 +22,24 @@ Changes to their bindings still apply when they are used on their own.
 ## Default controls
 
 - **Base** has letter keys, media controls, mouse buttons and the trackball.
+- **Volume** lowers the volume. Hold either Shift and press Volume to
+  raise it. Fn+Volume mutes the sound.
 - **Fn** adds function keys and navigation. Fn+`[` sends F16 and
-  Fn+`]` sends F17. Hold Fn or Select to scroll with the trackball.
-- **Precision** toggles with Fn + trackball click. See
+  Fn+`]` sends F17. Hold Fn or Select to scroll with the trackball. See
+  [Change the trackball scroll key](trackball-scroll.md).
+- **Precision** toggles with Fn + middle click. See
   [Trackball acceleration](trackball.md) for the pointer settings.
-- **Gamepad** toggles with Fn+G. The D-pad drives two axes. A, B, X, Y,
-  Select, Start, L and R send buttons 1 through 8.
+- **Gamepad** toggles when Select and Start are pressed within 50 ms of
+  each other. Press the same combo to return. The D-pad drives two axes.
+  A, B, X, Y, Select, Start, L and R send buttons 1 through 8. The combo
+  consumes both key presses.
 - **Lock** toggles with Fn+Esc. It stops keyboard and trackball input and
   turns off the backlight.
+
+The keyboard uses Zephyr NVS to save the selected backlight level,
+Precision, Gamepad, and Lock in flash. Wait a second after a change
+before unplugging the keyboard. If it starts locked, press Fn+Esc to
+unlock it.
 
 ## Backlight
 
