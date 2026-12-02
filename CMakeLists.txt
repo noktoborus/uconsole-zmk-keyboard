@@ -1,5 +1,6 @@
 if(CONFIG_BOARD_UCONSOLE_KEYBOARD)
   target_include_directories(app PRIVATE include)
-  target_sources(app PRIVATE src/trackball.c src/gamepad.c)
+  target_sources(app PRIVATE src/trackball.c src/gamepad.c src/lock.c)
+  zephyr_link_libraries(-Wl,--wrap=raise_zmk_position_state_changed)
   target_sources_ifdef(CONFIG_ZMK_BACKLIGHT app PRIVATE src/backlight.c)
 endif()

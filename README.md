@@ -51,6 +51,9 @@ dfu-util -w -d 1eaf:0003 -a 2 -D build/zephyr/zmk.bin -R
 - **Gamepad** toggles with Fn+G. The D-pad drives two axes. A, B, X, Y,
   Select, Start, L and R send buttons 1 through 8.
 
+Press Fn+Esc to lock or unlock input. While locked, the keys and
+trackball stop sending input and the backlight turns off.
+
 The [keymap](config/uconsole_keyboard.keymap) defines the full layout.
 
 ## Backlight

@@ -1,6 +1,7 @@
 #define DT_DRV_COMPAT clockworkpi_uconsole_trackball
 
 #include "backlight.h"
+#include "lock.h"
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
@@ -87,6 +88,7 @@ static struct axis_timing horizontal_timing = {.interval_ms = ATOMIC_INIT(SLOW_I
 static struct axis_timing vertical_timing = {.interval_ms = ATOMIC_INIT(SLOW_INTERVAL_MS)};
 static atomic_t last_step_ms;
 static atomic_t motion_restarted;
+static atomic_t clear_motion;
 static struct gpio_callback sensor_callback;
 
 static int32_t filtered_interval;
@@ -245,7 +247,7 @@ static void send_output_part(struct k_work *work)
 	int32_t x;
 	int32_t y;
 
-	if (scrolling() || precision_mode()) {
+	if (uconsole_is_locked() || atomic_get(&clear_motion) || scrolling() || precision_mode()) {
 		pending_x = 0;
 		pending_y = 0;
 		output_parts = 0;
@@ -273,6 +275,12 @@ static void report_steps(struct k_work *work)
 	bool scroll = scrolling();
 	bool precision = precision_mode();
 
+	if (atomic_clear(&clear_motion) || uconsole_is_locked()) {
+		pending_x = pending_y = glide_x = glide_y = 0;
+		atomic_set(&motion_restarted, 1);
+		return;
+	}
+
 	scale_motion(&x, &y, scroll, precision);
 
 	if (scroll || precision) {
@@ -290,6 +298,12 @@ static void report_steps(struct k_work *work)
 
 static K_WORK_DELAYABLE_DEFINE(report_work, report_steps);
 
+void uconsole_trackball_lock_changed(void)
+{
+	atomic_set(&clear_motion, 1);
+	k_work_reschedule(&report_work, K_NO_WAIT);
+}
+
 static void capture_interval(struct axis_timing *timing, uint32_t now)
 {
 	uint32_t previous = atomic_set(&timing->last_step_ms, now);
@@ -305,6 +319,10 @@ static void capture_steps(const struct device *port, struct gpio_callback *callb
 {
 	ARG_UNUSED(port);
 	ARG_UNUSED(callback);
+
+	if (uconsole_is_locked()) {
+		return;
+	}
 
 	uint32_t now = k_uptime_get_32();
 	uint32_t previous = atomic_set(&last_step_ms, now);

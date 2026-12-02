@@ -1,6 +1,7 @@
 #define DT_DRV_COMPAT clockworkpi_uconsole_backlight
 
 #include "backlight.h"
+#include "lock.h"
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/led.h>
@@ -42,7 +43,11 @@ static void update_fade(struct k_work *work)
 {
 	k_mutex_lock(&backlight_lock, K_FOREVER);
 
-	if (selected_level == 0) {
+	if (uconsole_is_locked() && lightness != 0) {
+		lightness = 0;
+		write_lightness();
+	}
+	if (selected_level == 0 || uconsole_is_locked()) {
 		k_mutex_unlock(&backlight_lock);
 		return;
 	}
@@ -86,6 +91,12 @@ void uconsole_backlight_activity(uint32_t now)
 	}
 }
 
+void uconsole_backlight_lock_changed(void)
+{
+	atomic_set(&last_activity, k_uptime_get_32());
+	k_work_reschedule(&fade_work, K_NO_WAIT);
+}
+
 static int position_changed(const zmk_event_t *event)
 {
 	const struct zmk_position_state_changed *position = as_zmk_position_state_changed(event);
@@ -113,13 +124,13 @@ static int set_brightness(const struct device *dev, uint32_t led, uint8_t bright
 
 	k_mutex_lock(&backlight_lock, K_FOREVER);
 	selected_level = brightness * (FULL_LIGHTNESS / 100);
-	lightness = selected_level;
+	lightness = uconsole_is_locked() ? 0 : selected_level;
 	atomic_set(&last_activity, k_uptime_get_32());
 	atomic_clear(&dimmed);
 	atomic_set(&enabled, brightness > 0);
 	int result = write_lightness();
 
-	if (brightness > 0) {
+	if (brightness > 0 && !uconsole_is_locked()) {
 		k_work_reschedule(&fade_work, K_MSEC(IDLE_MS));
 	} else {
 		k_work_cancel_delayable(&fade_work);
