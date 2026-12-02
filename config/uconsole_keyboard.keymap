@@ -72,7 +72,7 @@
             bindings = <
                 &kp PG_UP  &trans  &trans  &trans  &kp HOME  &kp END
                 &trans  &trans  &trans  &tog 3  &kp PG_DN  &trans
-                &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &trans  &trans  &trans
+                &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &trans
                 &kp F11  &kp F12  &trans  &trans  &kp F1  &kp F2
                 &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8
                 &kp F9  &kp F10  &kp DEL  &kp CAPS  &trans  &trans
