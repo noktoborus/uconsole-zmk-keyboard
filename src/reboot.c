@@ -1,5 +1,7 @@
 #include <soc.h>
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/init.h>
+#include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
 
 static int clear_bootloader_flag(void)
@@ -20,6 +22,21 @@ static int clear_bootloader_flag(void)
 }
 
 SYS_INIT(clear_bootloader_flag, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
+
+static int disconnect_maple_usb(void)
+{
+	const struct device *gpio = DEVICE_DT_GET(DT_NODELABEL(gpioa));
+	int ret = gpio_pin_configure(gpio, 12, GPIO_OUTPUT_LOW | GPIO_OPEN_DRAIN);
+
+	if (ret != 0) {
+		return ret;
+	}
+	/* Drop D+ before USB starts so the host discards the Maple descriptors. */
+	k_msleep(50);
+	return gpio_pin_configure(gpio, 12, GPIO_INPUT);
+}
+
+SYS_INIT(disconnect_maple_usb, APPLICATION, 90);
 
 void sys_arch_reboot(int type)
 {
