@@ -27,7 +27,7 @@ KEY_NAMES = {
 }
 SPECIAL = {
     "mo 1": "Fn", "trans": "▽", "volume": "Vol−", "select_scroll": "Select",
-    "precision_toggle": "Precision", "sys_reset": "Reboot", "backlight_cycle": "Light",
+    "raw_toggle": "Trackball", "sys_reset": "Reboot", "backlight_cycle": "Light",
     "mkp LCLK": "LMB", "mkp MCLK": "MMB", "mkp RCLK": "RMB",
 }
 GAMEPAD_AXES = {"UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→"}
@@ -65,7 +65,7 @@ def draw_key(position, geometry, binding):
         raise ValueError(f"Key {position} lies outside the panel")
 
     text = legend(binding)
-    detail = {"volume": "⇧ Vol+", "select_scroll": "+ scroll"}.get(binding, "")
+    detail = {"raw_toggle": "Raw", "volume": "⇧ Vol+", "select_scroll": "+ scroll"}.get(binding, "")
     key_class = ' class="transparent"' if binding == "trans" else ""
     center = x + width / 2
     baseline = y + height / 2 + (0 if detail else 4)

@@ -24,6 +24,7 @@
 		acceleration-curve = <4 32>, <6 21>, <8 14>, <12 8>,
 				     <16 6>, <20 5>, <28 4>, <40 3>;
 		acceleration-reset-ms = <40>;
+		scroll-counts-per-step = <1>;
 		glide-curve = <0 10000>, <8 5000>, <16 2500>, <24 1250>,
 			      <32 625>, <40 313>, <48 0>;
 		glide-max-interval-ms = <12>;

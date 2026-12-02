@@ -18,11 +18,11 @@
 #define KEY_COUNT 74
 #define GAMEPAD_LAYER DT_NODE_CHILD_IDX(DT_NODELABEL(gamepad_layer))
 #define SAVED_LOCK BIT(0)
-#define SAVED_PRECISION BIT(1)
+#define SAVED_RAW BIT(1)
 #define SAVED_GAMEPAD BIT(2)
 
 static atomic_t locked;
-static atomic_t precision;
+static atomic_t raw;
 static uint8_t held_fn;
 static bool forwarded[KEY_COUNT];
 
@@ -33,9 +33,9 @@ bool uconsole_is_locked(void)
 	return atomic_get(&locked) != 0;
 }
 
-bool uconsole_precision_enabled(void)
+bool uconsole_raw_enabled(void)
 {
-	return atomic_get(&precision) != 0;
+	return atomic_get(&raw) != 0;
 }
 
 static void save_modes(struct k_work *work)
@@ -43,7 +43,7 @@ static void save_modes(struct k_work *work)
 	ARG_UNUSED(work);
 
 	uint8_t modes = (uconsole_is_locked() ? SAVED_LOCK : 0) |
-		(uconsole_precision_enabled() ? SAVED_PRECISION : 0) |
+		(uconsole_raw_enabled() ? SAVED_RAW : 0) |
 		(zmk_keymap_layer_active(GAMEPAD_LAYER) ? SAVED_GAMEPAD : 0);
 
 	settings_save_one("uconsole/modes", &modes, sizeof(modes));
@@ -71,7 +71,7 @@ static int load_modes(const char *name, size_t len, settings_read_cb read, void 
 	if (count != sizeof(modes)) {
 		return count < 0 ? count : -EINVAL;
 	}
-	atomic_set(&precision, (modes & SAVED_PRECISION) != 0);
+	atomic_set(&raw, (modes & SAVED_RAW) != 0);
 	if (modes & SAVED_GAMEPAD) {
 		zmk_keymap_layer_activate(GAMEPAD_LAYER, false);
 	}
@@ -95,19 +95,19 @@ static int layer_changed(const zmk_event_t *event)
 ZMK_LISTENER(uconsole_modes, layer_changed);
 ZMK_SUBSCRIPTION(uconsole_modes, zmk_layer_state_changed);
 
-static int toggle_precision(struct zmk_behavior_binding *binding,
+static int toggle_raw(struct zmk_behavior_binding *binding,
 			    struct zmk_behavior_binding_event event)
 {
 	ARG_UNUSED(binding);
 	ARG_UNUSED(event);
 
-	atomic_xor(&precision, 1);
+	atomic_xor(&raw, 1);
 	uconsole_trackball_reset_motion();
 	schedule_save();
 	return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int release_precision(struct zmk_behavior_binding *binding,
+static int release_raw(struct zmk_behavior_binding *binding,
 			     struct zmk_behavior_binding_event event)
 {
 	ARG_UNUSED(binding);
@@ -115,13 +115,13 @@ static int release_precision(struct zmk_behavior_binding *binding,
 	return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static const struct behavior_driver_api precision_api = {
-	.binding_pressed = toggle_precision,
-	.binding_released = release_precision,
+static const struct behavior_driver_api raw_api = {
+	.binding_pressed = toggle_raw,
+	.binding_released = release_raw,
 };
 
-BEHAVIOR_DT_DEFINE(DT_NODELABEL(precision_toggle), NULL, NULL, NULL, NULL, POST_KERNEL,
-		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &precision_api);
+BEHAVIOR_DT_DEFINE(DT_NODELABEL(raw_toggle), NULL, NULL, NULL, NULL, POST_KERNEL,
+		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &raw_api);
 
 static void toggle_lock(struct zmk_position_state_changed event)
 {

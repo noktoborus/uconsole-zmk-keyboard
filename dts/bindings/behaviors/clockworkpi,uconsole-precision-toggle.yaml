@@ -1,3 +1,0 @@
-description: Toggle uConsole trackball precision mode
-compatible: "clockworkpi,uconsole-precision-toggle"
-include: zero_param.yaml

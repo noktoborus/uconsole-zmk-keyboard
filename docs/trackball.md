@@ -19,7 +19,9 @@ ball slows down than it raises the gain when the ball speeds up.
 Between these points, the firmware interpolates the gain linearly and
 rounds it to a whole number. After 40 ms without a tick, the next motion
 report starts at the slow end of the curve. A fast flick can also add a
-short glide after the ball stops. Precision and scrolling both use a fixed gain of 1 and turn off glide.
+short glide after the ball stops. The same curve and glide apply to the
+cursor and scrolling. Trackball Raw uses sensor counts directly and
+turns off acceleration and glide.
 
 To tune the curve, edit `acceleration-curve` in the board's
 [`trackball` node](../boards/clockworkpi/uconsole_keyboard/uconsole_keyboard.dts).

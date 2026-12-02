@@ -27,6 +27,7 @@ enum direction {
 #define SLOW_INTERVAL_MS DT_PROP_BY_IDX(TRACKBALL_NODE, acceleration_curve, \
 				       UTIL_DEC(UTIL_DEC(DT_PROP_LEN(TRACKBALL_NODE, acceleration_curve))))
 #define RESET_MS DT_PROP(TRACKBALL_NODE, acceleration_reset_ms)
+#define SCROLL_COUNTS_PER_STEP DT_PROP(TRACKBALL_NODE, scroll_counts_per_step)
 #define GLIDE_INTERVAL_MS DT_PROP(TRACKBALL_NODE, glide_max_interval_ms)
 #define GLIDE_DELAY_MS DT_PROP(TRACKBALL_NODE, glide_start_delay_ms)
 #define GLIDE_START_PERCENT DT_PROP(TRACKBALL_NODE, glide_start_percent)
@@ -170,13 +171,13 @@ static int32_t glide_gain(uint16_t elapsed_ms)
 	return interpolate_curve(glide_curve, ARRAY_SIZE(glide_curve), 2 * elapsed_ms);
 }
 
-static void scale_motion(int32_t *x, int32_t *y, bool scroll, bool precision)
+static void scale_motion(int32_t *x, int32_t *y, bool raw)
 {
 	bool restarted = atomic_clear(&motion_restarted);
 	bool reset = restarted || bypassed_curve;
 	int32_t interval = reset ? SLOW_INTERVAL_MS : motion_interval(*x, *y);
 
-	bypassed_curve = scroll || precision;
+	bypassed_curve = raw;
 
 	if (reset || bypassed_curve) {
 		filtered_interval = 0;
@@ -184,7 +185,7 @@ static void scale_motion(int32_t *x, int32_t *y, bool scroll, bool precision)
 		glide_y = 0;
 	}
 
-	if (scroll || precision) {
+	if (raw) {
 		return;
 	}
 
@@ -231,7 +232,21 @@ static void send_motion(int32_t x, int32_t y, bool scroll)
 
 static int32_t pending_x;
 static int32_t pending_y;
+static int32_t scroll_remainder_x;
+static int32_t scroll_remainder_y;
 static uint8_t output_parts;
+static bool report_scroll;
+
+BUILD_ASSERT(SCROLL_COUNTS_PER_STEP > 0 && SCROLL_COUNTS_PER_STEP <= INT32_MAX,
+	     "Scroll counts per step must be a positive signed integer");
+
+static int32_t scroll_steps(int32_t counts, int32_t *remainder)
+{
+	int64_t total = (int64_t)counts + *remainder;
+
+	*remainder = total % SCROLL_COUNTS_PER_STEP;
+	return total / SCROLL_COUNTS_PER_STEP;
+}
 
 static int32_t split_delta(int32_t delta, uint8_t parts)
 {
@@ -244,7 +259,8 @@ static void send_output_part(struct k_work *work)
 	int32_t x;
 	int32_t y;
 
-	if (uconsole_is_locked() || atomic_get(&clear_motion) || scrolling() || uconsole_precision_enabled()) {
+	if (uconsole_is_locked() || atomic_get(&clear_motion) ||
+	    scrolling() != report_scroll || uconsole_raw_enabled() || output_parts == 0) {
 		pending_x = 0;
 		pending_y = 0;
 		output_parts = 0;
@@ -257,7 +273,7 @@ static void send_output_part(struct k_work *work)
 	pending_y -= y;
 	output_parts--;
 
-	send_motion(x, y, false);
+	send_motion(x, y, report_scroll);
 	if (output_parts > 0 && (pending_x != 0 || pending_y != 0)) {
 		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(OUTPUT_MS));
 	}
@@ -270,17 +286,27 @@ static void report_steps(struct k_work *work)
 	int32_t x = atomic_set(&horizontal_steps, 0);
 	int32_t y = atomic_set(&vertical_steps, 0);
 	bool scroll = scrolling();
-	bool precision = uconsole_precision_enabled();
+	bool raw = uconsole_raw_enabled();
+	bool reset = atomic_clear(&clear_motion) || uconsole_is_locked();
 
-	if (atomic_clear(&clear_motion) || uconsole_is_locked()) {
+	if (reset || scroll != report_scroll) {
+		report_scroll = scroll;
+		scroll_remainder_x = scroll_remainder_y = 0;
 		pending_x = pending_y = glide_x = glide_y = 0;
+		output_parts = 0;
 		atomic_set(&motion_restarted, 1);
+	}
+	if (reset) {
 		return;
 	}
 
-	scale_motion(&x, &y, scroll, precision);
+	scale_motion(&x, &y, raw);
 
-	if (scroll || precision) {
+	if (scroll) {
+		x = scroll_steps(x, &scroll_remainder_x);
+		y = scroll_steps(y, &scroll_remainder_y);
+	}
+	if (raw) {
 		send_motion(x, y, scroll);
 	} else if (x != 0 || y != 0) {
 		pending_x += x;

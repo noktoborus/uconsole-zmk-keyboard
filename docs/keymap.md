@@ -25,14 +25,14 @@ active layer below handles the key. To add a layer, see the
 | Keys | Action |
 | --- | --- |
 | Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](trackball-scroll.md). |
-| Fn + middle click | Toggle Precision. [Trackball acceleration](trackball.md). |
+| Fn + middle click | Toggle Trackball Raw. [Trackball acceleration](trackball.md). |
 | Select + Start within 50 ms | Toggle Gamepad. The combo consumes both presses. |
 | Shift + Volume | Raise volume. Either Shift works. |
 | Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
 | Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](unbrick.md). |
 
 The keyboard uses Zephyr NVS to save the selected backlight level,
-Precision, Gamepad, and Lock in flash. Wait a second after a change
+Trackball Raw, Gamepad, and Lock in flash. Wait a second after a change
 before unplugging the keyboard. If it starts locked, press Fn+Esc to
 unlock it.
 

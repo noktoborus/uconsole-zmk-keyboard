@@ -4,6 +4,12 @@ In Base, hold Select and move the trackball to scroll vertically or
 horizontally. Select also sends the usual Select key. Holding Fn also
 lets you scroll.
 
+The board DTS sets `scroll-counts-per-step` to `<1>`. Increase it to
+require more motion counts for one wheel step. Each axis accumulates
+its own counts. Normal scrolling uses the same acceleration and glide
+as the cursor. Trackball Raw uses sensor counts directly. Releasing
+the scroll key cancels glide when scrolling ends.
+
 Edit [uconsole_keyboard.keymap](../config/uconsole_keyboard.keymap) to
 choose another key. Use the Base layer to find its position.
 

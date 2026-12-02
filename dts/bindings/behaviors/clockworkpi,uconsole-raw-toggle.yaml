@@ -1,0 +1,3 @@
+description: Toggle uConsole trackball raw mode
+compatible: "clockworkpi,uconsole-raw-toggle"
+include: zero_param.yaml

@@ -17,8 +17,8 @@
             #binding-cells = <0>;
         };
 
-        precision_toggle: precision-toggle {
-            compatible = "clockworkpi,uconsole-precision-toggle";
+        raw_toggle: raw-toggle {
+            compatible = "clockworkpi,uconsole-raw-toggle";
             #binding-cells = <0>;
         };
 
@@ -92,7 +92,7 @@
         fn_layer: fn {
             bindings = <
                 &kp PG_UP  &trans  &trans  &trans  &kp HOME  &kp END
-                &trans  &trans  &trans  &precision_toggle  &kp PG_DN  &trans
+                &trans  &trans  &trans  &raw_toggle  &kp PG_DN  &trans
                 &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &trans
                 &kp F11  &kp F12  &trans  &trans  &kp F1  &kp F2
                 &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8

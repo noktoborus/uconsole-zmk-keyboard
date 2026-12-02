@@ -20,6 +20,11 @@ properties:
     required: true
     description: A pause of this length in milliseconds resets acceleration.
 
+  scroll-counts-per-step:
+    type: int
+    required: true
+    description: Positive number of motion counts per wheel step on each axis.
+
   glide-curve:
     type: array
     required: true
