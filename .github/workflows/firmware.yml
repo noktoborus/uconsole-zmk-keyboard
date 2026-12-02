@@ -5,12 +5,11 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out the firmware
         uses: actions/checkout@v7
@@ -21,7 +20,10 @@ jobs:
         uses: cachix/install-nix-action@v31
 
       - name: Build zmk.bin
-        run: nix develop --command ./scripts/build
+        run: |
+          build_date=$(date -u +%Y.%m.%d)
+          echo "FIRMWARE_VERSION=${build_date}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          nix develop --command ./scripts/build
 
       - name: Upload firmware
         uses: actions/upload-artifact@v6
@@ -29,3 +31,22 @@ jobs:
           name: uconsole-zmk-keyboard
           path: build/zephyr/zmk.bin
           if-no-files-found: error
+
+      - name: Publish firmware prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="firmware-${FIRMWARE_VERSION}"
+          firmware=build/zephyr/zmk.bin
+
+          if asset=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name == "zmk.bin" and .state == "uploaded") | .name'); then
+            if [[ -z "$asset" ]]; then
+              gh release upload "$tag" "$firmware" --clobber
+            fi
+          else
+            gh release create "$tag" "$firmware" \
+              --target "$GITHUB_SHA" \
+              --title "Firmware $FIRMWARE_VERSION" \
+              --notes "Firmware built from commit $GITHUB_SHA." \
+              --prerelease
+          fi
