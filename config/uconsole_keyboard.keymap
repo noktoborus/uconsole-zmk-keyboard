@@ -1,13 +1,27 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/uconsole/gamepad.h>
+#include <dt-bindings/uconsole/positions.h>
 #include <dt-bindings/zmk/backlight.h>
-#include <dt-bindings/zmk/input_transform.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/mouse.h>
-#include <input/processors.dtsi>
+
+&mmv { status = "disabled"; };
+&msc { status = "disabled"; };
+&mmv_input_listener { status = "disabled"; };
+&msc_input_listener { status = "disabled"; };
 
 / {
     behaviors {
+        scroll_hold: scroll-hold {
+            compatible = "clockworkpi,uconsole-scroll-hold";
+            #binding-cells = <0>;
+        };
+
+        precision_toggle: precision-toggle {
+            compatible = "clockworkpi,uconsole-precision-toggle";
+            #binding-cells = <0>;
+        };
+
         gp: gamepad {
             compatible = "clockworkpi,uconsole-gamepad";
             #binding-cells = <1>;
@@ -25,9 +39,9 @@
             #binding-cells = <0>;
             wait-ms = <0>;
             tap-ms = <0>;
-            bindings = <&macro_press &mo 2 &kp K_SELECT>,
+            bindings = <&macro_press &scroll_hold &kp K_SELECT>,
                        <&macro_pause_for_release>,
-                       <&macro_release &kp K_SELECT &mo 2>;
+                       <&macro_release &kp K_SELECT &scroll_hold>;
         };
 
         backlight_cycle: backlight-cycle {
@@ -41,20 +55,19 @@
         };
     };
 
+    combos {
+        compatible = "zmk,combos";
+
+        combo_gamepad {
+            timeout-ms = <50>;
+            key-positions = <UCONSOLE_POS_SELECT UCONSOLE_POS_START>;
+            bindings = <&tog 2>;
+        };
+    };
+
     trackball_listener: trackball-listener {
         compatible = "zmk,input-listener";
         device = <&trackball>;
-
-        scroll {
-            layers = <1 2>;
-            input-processors = <&zip_xy_to_scroll_mapper>,
-                               <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>;
-        };
-
-        precision {
-            layers = <3>;
-            input-processors = <&zip_xy_scaler 1 2>;
-        };
     };
 
     keymap {
@@ -81,54 +94,18 @@
         fn_layer: fn {
             bindings = <
                 &kp PG_UP  &trans  &trans  &trans  &kp HOME  &kp END
-                &trans  &trans  &trans  &tog 3  &kp PG_DN  &trans
+                &trans  &trans  &trans  &precision_toggle  &kp PG_DN  &trans
                 &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &trans
                 &kp F11  &kp F12  &trans  &trans  &kp F1  &kp F2
                 &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8
                 &kp F9  &kp F10  &kp DEL  &kp CAPS  &trans  &trans
                 &trans  &trans  &trans  &trans  &kp PG_UP  &kp INS
                 &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &tog 4  &kp HOME  &kp END  &kp PG_DN  &trans
+                &trans  &trans  &kp HOME  &kp END  &kp PG_DN  &trans
                 &trans  &trans  &trans  &trans  &kp C_AC_CUT  &kp C_AC_COPY
                 &kp C_AC_PASTE  &trans  &trans  &trans  &kp C_BRI_DN  &kp C_BRI_UP
                 &trans  &sys_reset  &trans  &kp LGUI  &backlight_cycle  &kp RGUI
                 &trans  &sys_reset
-            >;
-        };
-
-        scroll_layer: scroll {
-            bindings = <
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans
-            >;
-        };
-
-        precision_layer: precision {
-            bindings = <
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans
             >;
         };
 

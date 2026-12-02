@@ -13,7 +13,11 @@ fi
 west update --narrow --fetch-opt=--depth=1
 
 export ZEPHYR_BASE="$PWD/zephyr"
-export ZEPHYR_TOOLCHAIN_VARIANT=${ZEPHYR_TOOLCHAIN_VARIANT:-cross-compile}
+export ZEPHYR_TOOLCHAIN_VARIANT=${ZEPHYR_TOOLCHAIN_VARIANT:-gnuarmemb}
+if [[ "$ZEPHYR_TOOLCHAIN_VARIANT" == gnuarmemb && -z "${GNUARMEMB_TOOLCHAIN_PATH:-}" ]]; then
+    gcc=$(command -v arm-none-eabi-gcc)
+    export GNUARMEMB_TOOLCHAIN_PATH=${gcc%/bin/arm-none-eabi-gcc}
+fi
 if [[ "$ZEPHYR_TOOLCHAIN_VARIANT" == cross-compile && -z "${CROSS_COMPILE:-}" ]]; then
     gcc=$(command -v arm-none-eabi-gcc)
     export CROSS_COMPILE=${gcc%gcc}

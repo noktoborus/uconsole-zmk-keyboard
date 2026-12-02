@@ -1,17 +1,28 @@
 #include "lock.h"
 #include "backlight.h"
 
+#include <string.h>
+#include <drivers/behavior.h>
 #include <dt-bindings/zmk/hid_usage.h>
+#include <zephyr/settings/settings.h>
 #include <zephyr/sys/atomic.h>
+#include <zmk/behavior.h>
 #include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/layer_state_changed.h>
 #include <zmk/events/position_state_changed.h>
+#include <zmk/keymap.h>
 
 #define ESC_POSITION 11
 #define LEFT_FN_POSITION 67
 #define RIGHT_FN_POSITION 73
 #define KEY_COUNT 74
+#define GAMEPAD_LAYER DT_NODE_CHILD_IDX(DT_NODELABEL(gamepad_layer))
+#define SAVED_LOCK BIT(0)
+#define SAVED_PRECISION BIT(1)
+#define SAVED_GAMEPAD BIT(2)
 
 static atomic_t locked;
+static atomic_t precision;
 static uint8_t held_fn;
 static bool forwarded[KEY_COUNT];
 
@@ -22,12 +33,103 @@ bool uconsole_is_locked(void)
 	return atomic_get(&locked) != 0;
 }
 
+bool uconsole_precision_enabled(void)
+{
+	return atomic_get(&precision) != 0;
+}
+
+static void save_modes(struct k_work *work)
+{
+	ARG_UNUSED(work);
+
+	uint8_t modes = (uconsole_is_locked() ? SAVED_LOCK : 0) |
+		(uconsole_precision_enabled() ? SAVED_PRECISION : 0) |
+		(zmk_keymap_layer_active(GAMEPAD_LAYER) ? SAVED_GAMEPAD : 0);
+
+	settings_save_one("uconsole/modes", &modes, sizeof(modes));
+}
+
+static K_WORK_DELAYABLE_DEFINE(save_modes_work, save_modes);
+
+static void schedule_save(void)
+{
+	k_work_reschedule(&save_modes_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
+}
+
+static int load_modes(const char *name, size_t len, settings_read_cb read, void *arg)
+{
+	uint8_t modes;
+
+	if (name == NULL || strcmp(name, "modes") != 0) {
+		return -ENOENT;
+	}
+	if (len != sizeof(modes)) {
+		return -EINVAL;
+	}
+	ssize_t count = read(arg, &modes, sizeof(modes));
+
+	if (count != sizeof(modes)) {
+		return count < 0 ? count : -EINVAL;
+	}
+	atomic_set(&precision, (modes & SAVED_PRECISION) != 0);
+	if (modes & SAVED_GAMEPAD) {
+		zmk_keymap_layer_activate(GAMEPAD_LAYER, false);
+	}
+	atomic_set(&locked, (modes & SAVED_LOCK) != 0);
+	uconsole_backlight_lock_changed();
+	return 0;
+}
+
+SETTINGS_STATIC_HANDLER_DEFINE(uconsole, "uconsole", NULL, load_modes, NULL, NULL);
+
+static int layer_changed(const zmk_event_t *event)
+{
+	uint8_t layer = as_zmk_layer_state_changed(event)->layer;
+
+	if (layer == GAMEPAD_LAYER) {
+		schedule_save();
+	}
+	return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(uconsole_modes, layer_changed);
+ZMK_SUBSCRIPTION(uconsole_modes, zmk_layer_state_changed);
+
+static int toggle_precision(struct zmk_behavior_binding *binding,
+			    struct zmk_behavior_binding_event event)
+{
+	ARG_UNUSED(binding);
+	ARG_UNUSED(event);
+
+	atomic_xor(&precision, 1);
+	uconsole_trackball_reset_motion();
+	schedule_save();
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static int release_precision(struct zmk_behavior_binding *binding,
+			     struct zmk_behavior_binding_event event)
+{
+	ARG_UNUSED(binding);
+	ARG_UNUSED(event);
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static const struct behavior_driver_api precision_api = {
+	.binding_pressed = toggle_precision,
+	.binding_released = release_precision,
+};
+
+BEHAVIOR_DT_DEFINE(DT_NODELABEL(precision_toggle), NULL, NULL, NULL, NULL, POST_KERNEL,
+		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &precision_api);
+
 static void toggle_lock(struct zmk_position_state_changed event)
 {
 	bool enable = !uconsole_is_locked();
 
 	atomic_set(&locked, enable);
-	uconsole_trackball_lock_changed();
+	schedule_save();
+	uconsole_trackball_reset_motion();
 	uconsole_backlight_lock_changed();
 
 	if (enable) {

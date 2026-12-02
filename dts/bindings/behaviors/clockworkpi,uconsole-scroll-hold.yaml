@@ -1,0 +1,3 @@
+description: Scroll with the uConsole trackball while held
+compatible: "clockworkpi,uconsole-scroll-hold"
+include: zero_param.yaml

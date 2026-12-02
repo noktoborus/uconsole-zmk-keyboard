@@ -3,11 +3,13 @@
 #include "backlight.h"
 #include "lock.h"
 
+#include <drivers/behavior.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/input/input.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
+#include <zmk/behavior.h>
 #include <zmk/keymap.h>
 
 enum direction {
@@ -147,15 +149,12 @@ static int32_t motion_interval(int32_t x, int32_t y)
 	return MIN(horizontal, vertical);
 }
 
+static atomic_t scroll_holds;
+
 static bool scrolling(void)
 {
 	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer))) ||
-	       zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(scroll_layer)));
-}
-
-static bool precision_mode(void)
-{
-	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(precision_layer)));
+	       atomic_get(&scroll_holds) != 0;
 }
 
 static int32_t initial_glide_delta(int32_t delta, int32_t divisor)
@@ -186,10 +185,6 @@ static void scale_motion(int32_t *x, int32_t *y, bool scroll, bool precision)
 	}
 
 	if (scroll || precision) {
-		int32_t gain = scroll ? 1 : 2;
-
-		*x *= gain;
-		*y *= gain;
 		return;
 	}
 
@@ -220,15 +215,17 @@ static void scale_motion(int32_t *x, int32_t *y, bool scroll, bool precision)
 	}
 }
 
-static void send_motion(int32_t x, int32_t y)
+static void send_motion(int32_t x, int32_t y, bool scroll)
 {
 	const struct device *dev = DEVICE_DT_GET(TRACKBALL_NODE);
 
 	if (x != 0) {
-		input_report_rel(dev, INPUT_REL_X, x, y == 0, K_FOREVER);
+		input_report_rel(dev, scroll ? INPUT_REL_HWHEEL : INPUT_REL_X,
+			 x, y == 0, K_FOREVER);
 	}
 	if (y != 0) {
-		input_report_rel(dev, INPUT_REL_Y, y, true, K_FOREVER);
+		input_report_rel(dev, scroll ? INPUT_REL_WHEEL : INPUT_REL_Y,
+			 scroll ? -y : y, true, K_FOREVER);
 	}
 }
 
@@ -247,7 +244,7 @@ static void send_output_part(struct k_work *work)
 	int32_t x;
 	int32_t y;
 
-	if (uconsole_is_locked() || atomic_get(&clear_motion) || scrolling() || precision_mode()) {
+	if (uconsole_is_locked() || atomic_get(&clear_motion) || scrolling() || uconsole_precision_enabled()) {
 		pending_x = 0;
 		pending_y = 0;
 		output_parts = 0;
@@ -260,7 +257,7 @@ static void send_output_part(struct k_work *work)
 	pending_y -= y;
 	output_parts--;
 
-	send_motion(x, y);
+	send_motion(x, y, false);
 	if (output_parts > 0 && (pending_x != 0 || pending_y != 0)) {
 		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(OUTPUT_MS));
 	}
@@ -273,7 +270,7 @@ static void report_steps(struct k_work *work)
 	int32_t x = atomic_set(&horizontal_steps, 0);
 	int32_t y = atomic_set(&vertical_steps, 0);
 	bool scroll = scrolling();
-	bool precision = precision_mode();
+	bool precision = uconsole_precision_enabled();
 
 	if (atomic_clear(&clear_motion) || uconsole_is_locked()) {
 		pending_x = pending_y = glide_x = glide_y = 0;
@@ -284,7 +281,7 @@ static void report_steps(struct k_work *work)
 	scale_motion(&x, &y, scroll, precision);
 
 	if (scroll || precision) {
-		send_motion(x, y);
+		send_motion(x, y, scroll);
 	} else if (x != 0 || y != 0) {
 		pending_x += x;
 		pending_y += y;
@@ -298,11 +295,41 @@ static void report_steps(struct k_work *work)
 
 static K_WORK_DELAYABLE_DEFINE(report_work, report_steps);
 
-void uconsole_trackball_lock_changed(void)
+void uconsole_trackball_reset_motion(void)
 {
 	atomic_set(&clear_motion, 1);
 	k_work_reschedule(&report_work, K_NO_WAIT);
 }
+
+static int scroll_press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
+{
+	ARG_UNUSED(binding);
+	ARG_UNUSED(event);
+
+	if (atomic_inc(&scroll_holds) == 0) {
+		uconsole_trackball_reset_motion();
+	}
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static int scroll_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
+{
+	ARG_UNUSED(binding);
+	ARG_UNUSED(event);
+
+	if (atomic_dec(&scroll_holds) == 1) {
+		uconsole_trackball_reset_motion();
+	}
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static const struct behavior_driver_api scroll_api = {
+	.binding_pressed = scroll_press,
+	.binding_released = scroll_release,
+};
+
+BEHAVIOR_DT_DEFINE(DT_NODELABEL(scroll_hold), NULL, NULL, NULL, NULL, POST_KERNEL,
+		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &scroll_api);
 
 static void capture_interval(struct axis_timing *timing, uint32_t now)
 {

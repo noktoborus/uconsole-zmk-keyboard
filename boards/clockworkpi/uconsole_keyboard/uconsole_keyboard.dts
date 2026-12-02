@@ -89,7 +89,12 @@ zephyr_udc0: &usb {
 
 		application_partition: partition@2000 {
 			label = "application";
-			reg = <0x2000 0xe000>;
+			reg = <0x2000 0xd800>;
+		};
+
+		storage_partition: partition@f800 {
+			label = "storage";
+			reg = <0xf800 0x800>;
 		};
 	};
 };
