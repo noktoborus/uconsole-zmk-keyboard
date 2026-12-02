@@ -10,22 +10,7 @@ numbers start at 0 and follow the order of the nodes in that block.
 | 1 | Fn |
 | 2 | Gamepad |
 
-## Add a layer
-
-1. Add a node named `custom` to the end of `keymap`, after Gamepad.
-   It will be layer 3. Start with 74 `&trans` bindings so lower active
-   layers handle every key.
-2. Change the bindings you want in `custom`. For example, set the
-   position for `W` to `&kp F13`. Use the
-   [keymap guide](keymap.md) to find positions.
-3. In the Fn layer, change the binding at the `Q` position from
-   `&trans` to `&tog 3`. Fn+Q now switches the new layer on or off.
-   Keep the `Q` and both Fn positions transparent in `custom` so you
-   can reach that switch while the layer is active.
-4. Rebuild and flash. See the [build commands](../README.md).
-
-Use `&mo 3` instead of `&tog 3` to make the new layer active only while
-the assigned key is held.
+See the [example diff](keymap.md#add-a-custom-layer) to add a layer.
 
 ## Remove a layer
 

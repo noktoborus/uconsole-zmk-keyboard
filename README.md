@@ -21,11 +21,44 @@ dfu-util -w -d 1eaf:0003 -a 2 -D build/zephyr/zmk.bin -R
 
 [MIT license](LICENSE)
 
+## Default keymap
+
+Run `python3 scripts/draw-keymap` from the project root to regenerate the
+diagram after editing the keymap.
+
+![Physical key positions and bindings for Base, Fn and Gamepad](docs/keymap.svg)
+
+Numbers show positions in `bindings`, starting from 0. ▽ means the next
+active layer below handles the key.
+
+## Key combinations
+
+| Keys | Action |
+| --- | --- |
+| Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](docs/trackball-scroll.md). |
+| Fn + middle click | Toggle Trackball Raw. [Trackball acceleration](docs/trackball.md). |
+| Select + Start within 50 ms | Toggle Gamepad. The combo consumes both presses. |
+| Shift + Volume | Raise volume. Either Shift works. |
+| Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
+| Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](docs/unbrick.md). |
+
+The keyboard uses Zephyr NVS to save the selected backlight level,
+Trackball Raw, Gamepad, and Lock in flash. Wait a second after a change
+before unplugging the keyboard. If it starts locked, press Fn+Esc to
+unlock it.
+
+## Backlight
+
+Fn+Space cycles brightness and sends `KEY_KBDILLUMTOGGLE` to Linux.
+After five seconds with no key or trackball
+activity, the backlight fades to off over two seconds. A key press or
+trackball movement restores the chosen level at once. A held key keeps
+the light on.
+
 ## Documentation
 
 - [Change the keymap](docs/keymap.md)
 - [Add or remove layers](docs/layers.md)
-- [Custom keymap layer example](docs/keymap-layer.md)
 - [Recover the keyboard firmware](docs/unbrick.md)
 - [Trackball acceleration](docs/trackball.md)
 - [Change the trackball scroll key](docs/trackball-scroll.md)
