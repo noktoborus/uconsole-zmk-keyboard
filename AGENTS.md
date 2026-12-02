@@ -15,6 +15,7 @@ READ   RULE is binding. WHY is context, not negotiable. EX is literal.
 
 RULE product = ZMK firmware for the ClockworkPi uConsole keyboard
 RULE lang = C, devicetree and Kconfig
+RULE keymap.configuration = build-time devicetree
 RULE firmware.offset = 0x08002000 for the stock USB DFU bootloader
 RULE firmware.reference : the OLIMEXINO build measures memory use
 THEN use a uConsole board target for hardware tests
