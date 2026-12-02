@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Draw the three shipped layers and their physical positions."""
+import re
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parents[1]
+LAYOUT = ROOT / "boards/clockworkpi/uconsole_keyboard/uconsole_layout.dtsi"
+KEYMAP = ROOT / "config/uconsole_keyboard.keymap"
+LAYERS = (("base", "Base"), ("fn", "Fn"), ("gamepad", "Gamepad"))
+SCALE = 0.6
+PANEL_HEIGHT = 636
+WIDTH = 824
+
+KEY_NAMES = {
+    "UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→",
+    "K_MENU": "Menu", "SYSREQ": "SysRq", "C_AC_BACK": "Back", "C_AC_FORWARD": "Forward",
+    "ESC": "Esc", "LGUI": "Super", "RGUI": "Super", "LBKT": "[", "RBKT": "]",
+    "FSLH": "/", "MINUS": "-", "EQUAL": "=", "BSLH": chr(92), "GRAVE": chr(96),
+    "BSPC": "Bksp", "TAB": "Tab", "SQT": "'", "SEMI": ";", "ENTER": "Enter",
+    "LSFT": "Shift", "RSFT": "Shift", "COMMA": ",", "DOT": ".", "LCTRL": "Ctrl",
+    "RCTRL": "Ctrl", "LALT": "Alt", "RALT": "Alt", "SPACE": "Space", "PG_UP": "PgUp",
+    "PG_DN": "PgDn", "HOME": "Home", "END": "End", "PRINTSCREEN": "PrtSc",
+    "PAUSE_BREAK": "Pause", "C_MUTE": "Mute", "DEL": "Delete", "CAPS": "Caps",
+    "INS": "Insert", "C_AC_CUT": "Cut", "C_AC_COPY": "Copy", "C_AC_PASTE": "Paste",
+    "C_BRI_DN": "Bri−", "C_BRI_UP": "Bri+",
+}
+SPECIAL = {
+    "mo 1": "Fn", "trans": "▽", "volume": "Vol−", "select_scroll": "Select",
+    "precision_toggle": "Precision", "sys_reset": "Reboot", "backlight_cycle": "Light",
+    "mkp LCLK": "LMB", "mkp MCLK": "MMB", "mkp RCLK": "RMB",
+}
+GAMEPAD_AXES = {"UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→"}
+
+STYLE = """  <style>
+    svg { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .panel { fill: #fff; stroke: #c9cccf; }
+    .heading { fill: #24292e; font-size: 19px; font-weight: 700; }
+    .key { fill: #f6f8fa; stroke: #c9cccf; }
+    .transparent .key { fill: #fff; }
+    .legend { fill: #24292e; font-size: 11px; text-anchor: middle; }
+    .transparent .legend { fill: #57606a; }
+    .position { fill: #57606a; font-size: 9px; text-anchor: end; }
+    .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
+  </style>"""
+
+
+def legend(binding):
+    if binding in SPECIAL:
+        return SPECIAL[binding]
+    action, _, value = binding.partition(" ")
+    if action == "kp":
+        return KEY_NAMES.get(value, value[1:] if re.fullmatch(r"N[0-9]", value) else value)
+    if action == "gp":
+        name = value.removeprefix("GP_")
+        return "JS " + GAMEPAD_AXES.get(name, name.title())
+    return binding
+
+
+def draw_key(position, geometry, binding):
+    width, height, x, y = geometry
+    x, y = 18 + x * SCALE, 49 + y * SCALE
+    width, height = width * SCALE, height * SCALE
+    if x + width >= WIDTH or y + height >= PANEL_HEIGHT - 12:
+        raise ValueError(f"Key {position} lies outside the panel")
+
+    text = legend(binding)
+    detail = {"volume": "⇧ Vol+", "select_scroll": "+ scroll"}.get(binding, "")
+    key_class = ' class="transparent"' if binding == "trans" else ""
+    center = x + width / 2
+    baseline = y + height / 2 + (0 if detail else 4)
+    secondary = (
+        f'<text class="secondary" x="{center:.1f}" y="{baseline + 14:.1f}">{escape(detail)}</text>'
+        if detail else ""
+    )
+    return (
+        f'    <g{key_class}><title>{position}: {escape("&" + binding)}</title>'
+        f'<rect class="key" x="{x + 2:.1f}" y="{y + 2:.1f}" width="{width - 4:.1f}" '
+        f'height="{height - 4:.1f}" rx="5"/>'
+        f'<text class="position" x="{x + width - 7:.1f}" y="{y + 13:.1f}">{position}</text>'
+        f'<text class="legend" x="{center:.1f}" y="{baseline:.1f}">{escape(text)}</text>{secondary}</g>'
+    )
+
+
+def main():
+    cells = re.findall(r"<&key_physical_attrs\s+([-\d\s]+)>", LAYOUT.read_text())
+    positions = [list(map(int, key.split())) for key in cells]
+    if len(positions) != 74 or any(len(key) != 7 or any(key[4:]) for key in positions):
+        raise ValueError("Expected 74 physical keys without rotation")
+
+    keymap = KEYMAP.read_text()
+    height = PANEL_HEIGHT * len(LAYERS)
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
+        f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="title description">',
+        '  <title id="title">uConsole ZMK keymap</title>',
+        '  <desc id="description">Base, Fn and Gamepad in physical key order. '
+        'Each key shows its zero-based binding position.</desc>',
+        STYLE,
+    ]
+    for number, (node, title) in enumerate(LAYERS):
+        match = re.search(rf"\b{node}\s*\{{\s*bindings\s*=\s*<(.*?)>;", keymap, re.S)
+        if match is None:
+            raise ValueError(f"Missing layer {node}")
+        bindings = [" ".join(part.split()) for part in match[1].split("&")[1:]]
+        if len(bindings) != len(positions):
+            raise ValueError(f"Layer {node} has {len(bindings)} bindings")
+
+        svg.extend([
+            f'  <g id="{node}" transform="translate(0 {number * PANEL_HEIGHT})">',
+            f'    <rect class="panel" x="1" y="1" width="{WIDTH - 2}" height="{PANEL_HEIGHT - 12}" rx="8"/>',
+            f'    <text class="heading" x="18" y="32">{title}</text>',
+        ])
+        for index, (geometry, binding) in enumerate(zip(positions, bindings, strict=True)):
+            svg.append(draw_key(index, geometry[:4], binding))
+        svg.append("  </g>")
+
+    svg.append("</svg>")
+    (ROOT / "docs/keymap.svg").write_text("\n".join(svg) + "\n")
+
+
+if __name__ == "__main__":
+    main()

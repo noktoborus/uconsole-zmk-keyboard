@@ -5,36 +5,31 @@ Each layer has 74 bindings in physical key order. The Base layer is a
 useful guide to the positions. Each action and its arguments count as
 one binding. Keep the order and number of bindings when changing a key.
 
-## Change a key
+## Default layers
 
-1. Find the key in the Base layer. For example, `[` is `&kp LBKT`.
-2. Find the same position in the layer you want to edit. For example,
-   that position in the Fn layer is `&kp F16`. Replace it with
-   `&kp F18` to make Fn+`[` send F18.
-3. Rebuild and flash the firmware. See the [build commands](../README.md).
+Run this command from the project root to regenerate the diagram after
+editing the keymap.
 
-Use `&kp` for a key or a media action. Use `&trans` to let a lower active
-layer handle the key. Use `&none` to block the key at that position.
+```sh
+python3 scripts/draw-keymap
+```
 
-Fn+Esc uses the physical Fn and Esc positions for the input lock.
-Changes to their bindings still apply when they are used on their own.
+![Physical key positions and bindings for Base, Fn and Gamepad](keymap.svg)
 
-## Default controls
+Numbers show positions in `bindings`, starting from 0. ▽ means the next
+active layer below handles the key. To add a layer, see the
+[example diff](keymap-layer.md).
 
-- **Base** has letter keys, media controls, mouse buttons and the trackball.
-- **Volume** lowers the volume. Hold either Shift and press Volume to
-  raise it. Fn+Volume mutes the sound.
-- **Fn** adds function keys and navigation. Fn+`[` sends F16 and
-  Fn+`]` sends F17. Hold Fn or Select to scroll with the trackball. See
-  [Change the trackball scroll key](trackball-scroll.md).
-- **Precision** toggles with Fn + middle click. See
-  [Trackball acceleration](trackball.md) for the pointer settings.
-- **Gamepad** toggles when Select and Start are pressed within 50 ms of
-  each other. Press the same combo to return. The D-pad drives two axes.
-  A, B, X, Y, Select, Start, L and R send buttons 1 through 8. The combo
-  consumes both key presses.
-- **Lock** toggles with Fn+Esc. It stops keyboard and trackball input and
-  turns off the backlight.
+## Key combinations
+
+| Keys | Action |
+| --- | --- |
+| Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](trackball-scroll.md). |
+| Fn + middle click | Toggle Precision. [Trackball acceleration](trackball.md). |
+| Select + Start within 50 ms | Toggle Gamepad. The combo consumes both presses. |
+| Shift + Volume | Raise volume. Either Shift works. |
+| Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
+| Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](unbrick.md). |
 
 The keyboard uses Zephyr NVS to save the selected backlight level,
 Precision, Gamepad, and Lock in flash. Wait a second after a change
