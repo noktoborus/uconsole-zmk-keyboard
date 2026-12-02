@@ -21,6 +21,15 @@
 		compatible = "clockworkpi,uconsole-trackball";
 		direction-gpios = <&gpioc 11 GPIO_PULL_UP>, <&gpioc 9 GPIO_PULL_UP>,
 				  <&gpioc 8 GPIO_PULL_UP>, <&gpioc 10 GPIO_PULL_UP>;
+		acceleration-curve = <4 32>, <6 21>, <8 14>, <12 8>,
+				     <16 6>, <20 5>, <28 4>, <40 3>;
+		acceleration-reset-ms = <40>;
+		glide-curve = <0 10000>, <8 5000>, <16 2500>, <24 1250>,
+			      <32 625>, <40 313>, <48 0>;
+		glide-max-interval-ms = <12>;
+		glide-start-delay-ms = <14>;
+		glide-start-percent = <50>;
+		glide-max-delta = <32>;
 	};
 
 	keyboard_backlight: keyboard-backlight {

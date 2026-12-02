@@ -24,10 +24,8 @@ Changes to their bindings still apply when they are used on their own.
 - **Base** has letter keys, media controls, mouse buttons and the trackball.
 - **Fn** adds function keys and navigation. Fn+`[` sends F16 and
   Fn+`]` sends F17. Hold Fn or Select to scroll with the trackball.
-- **Precision** toggles with Fn + trackball click. Normal pointer motion
-  uses acceleration and a short glide after a fast flick. The
-  [Devicetree binding](../dts/bindings/input/clockworkpi,uconsole-trackball.yaml)
-  lists the curve settings.
+- **Precision** toggles with Fn + trackball click. See
+  [Trackball acceleration](trackball.md) for the pointer settings.
 - **Gamepad** toggles with Fn+G. The D-pad drives two axes. A, B, X, Y,
   Select, Start, L and R send buttons 1 through 8.
 - **Lock** toggles with Fn+Esc. It stops keyboard and trackball input and

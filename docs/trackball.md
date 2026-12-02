@@ -1,0 +1,31 @@
+# Trackball acceleration
+
+The firmware measures the time between sensor ticks on each moving axis.
+It uses the shorter interval for both axes so diagonal motion keeps its
+direction. It smooths the interval and lowers the gain faster when the
+ball slows down than it raises the gain when the ball speeds up.
+
+| Filtered interval (ms) | HID motion counts per sensor tick |
+| ---: | ---: |
+| 4 or less | 32 |
+| 6 | 21 |
+| 8 | 14 |
+| 12 | 8 |
+| 16 | 6 |
+| 20 | 5 |
+| 28 | 4 |
+| 40 or more | 3 |
+
+Between these points, the firmware interpolates the gain linearly and
+rounds it to a whole number. After 40 ms without a tick, the next motion
+report starts at the slow end of the curve. A fast flick can also add a
+short glide after the ball stops. Precision uses a fixed gain of 2 and
+scrolling uses a fixed gain of 1. Both modes turn off glide.
+
+To tune the curve, edit `acceleration-curve` in the board's
+[`trackball` node](../boards/clockworkpi/uconsole_keyboard/uconsole_keyboard.dts).
+List at least two pairs of interval and gain. Intervals must increase and
+gains can stay the same or fall. Lower a gain to reduce cursor travel at
+that speed. Rebuild and flash the firmware after editing. The
+[Devicetree binding](../dts/bindings/input/clockworkpi,uconsole-trackball.yaml)
+describes the units and constraints for each property.
