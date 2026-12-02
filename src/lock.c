@@ -1,7 +1,9 @@
 #include "lock.h"
 #include "backlight.h"
 
+#include <dt-bindings/zmk/hid_usage.h>
 #include <zephyr/sys/atomic.h>
+#include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/position_state_changed.h>
 
 #define ESC_POSITION 11
@@ -38,6 +40,11 @@ static void toggle_lock(struct zmk_position_state_changed event)
 			}
 		}
 	}
+
+	uint16_t usage = enable ? HID_USAGE_KEY_KEYBOARD_F18 : HID_USAGE_KEY_KEYBOARD_F19;
+	uint32_t keycode = ZMK_HID_USAGE(HID_USAGE_KEY, usage);
+	raise_zmk_keycode_state_changed_from_encoded(keycode, true, event.timestamp);
+	raise_zmk_keycode_state_changed_from_encoded(keycode, false, event.timestamp);
 }
 
 int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed event)
