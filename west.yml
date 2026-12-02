@@ -6,4 +6,10 @@ manifest:
     - name: zmk
       remote: zmkfirmware
       revision: 08a86e6690e06399334f8f52eca558ff12a09fbd
-      import: app/west.yml
+      import:
+        file: app/west.yml
+        name-allowlist:
+          - zephyr
+          - cmsis
+          - hal_stm32
+          - lvgl

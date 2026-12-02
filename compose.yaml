@@ -1,0 +1,22 @@
+services:
+  build:
+    image: docker.io/nixos/nix:2.34.9
+    working_dir: /src
+    environment:
+      UCONSOLE_WEST_DIR: /west
+    volumes:
+      - .:/src:z
+      - nix-store:/nix
+      - west-workspace:/west
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mkdir -p /tmp/build-flake
+        cp flake.nix flake.lock /tmp/build-flake/
+        nix --extra-experimental-features 'nix-command flakes' --option sandbox false \
+          develop path:/tmp/build-flake --no-write-lock-file --command bash /src/scripts/build
+        chown --reference=. build build/zephyr build/zephyr/zmk.bin build/zephyr/zmk.map
+
+volumes:
+  nix-store:
+  west-workspace:

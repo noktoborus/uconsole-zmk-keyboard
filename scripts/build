@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+west_dir=${UCONSOLE_WEST_DIR:-"$repo_dir/build/west"}
+
+mkdir -p -- "$west_dir/manifest"
+cp -- "$repo_dir/west.yml" "$west_dir/manifest/west.yml"
+cd -- "$west_dir"
+if [[ ! -f .west/config ]]; then
+    west init -l manifest
+fi
+west update --narrow --fetch-opt=--depth=1
+
+export ZEPHYR_BASE="$PWD/zephyr"
+export ZEPHYR_TOOLCHAIN_VARIANT=${ZEPHYR_TOOLCHAIN_VARIANT:-cross-compile}
+if [[ "$ZEPHYR_TOOLCHAIN_VARIANT" == cross-compile && -z "${CROSS_COMPILE:-}" ]]; then
+    gcc=$(command -v arm-none-eabi-gcc)
+    export CROSS_COMPILE=${gcc%gcc}
+fi
+
+west build -d build -p always -b uconsole_keyboard zmk/app -- \
+    -DZephyr_DIR="$PWD/zephyr/share/zephyr-package/cmake" \
+    -DZMK_CONFIG="$repo_dir/config" \
+    -DZMK_EXTRA_MODULES="$repo_dir" \
+    "$@"
+
+mkdir -p -- "$repo_dir/build/zephyr"
+install -m 0644 build/zephyr/zmk.bin build/zephyr/zmk.map "$repo_dir/build/zephyr"
+printf 'Firmware: %s\n' "$repo_dir/build/zephyr/zmk.bin"
