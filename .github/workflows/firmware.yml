@@ -1,0 +1,31 @@
+name: Build firmware
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the firmware
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Build zmk.bin
+        run: nix develop --command ./scripts/build
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v6
+        with:
+          name: uconsole-zmk-keyboard
+          path: build/zephyr/zmk.bin
+          if-no-files-found: error
