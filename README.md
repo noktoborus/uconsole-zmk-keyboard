@@ -44,9 +44,9 @@ active layer below handles the key.
 | Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](docs/unbrick.md). |
 
 The keyboard uses Zephyr NVS to save the selected backlight level,
-Trackball Raw, Gamepad, and Lock in flash. Wait a second after a change
-before unplugging the keyboard. If it starts locked, press Fn+Esc to
-unlock it.
+Trackball Raw and Gamepad in flash. Wait a second after a change
+before unplugging the keyboard. The keyboard and trackball always
+start unlocked.
 
 ## Backlight
 

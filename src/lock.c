@@ -17,7 +17,7 @@
 #define RIGHT_FN_POSITION 73
 #define KEY_COUNT 74
 #define GAMEPAD_LAYER DT_NODE_CHILD_IDX(DT_NODELABEL(gamepad_layer))
-#define SAVED_LOCK BIT(0)
+/* Older firmware used bit 0 for the input lock. */
 #define SAVED_RAW BIT(1)
 #define SAVED_GAMEPAD BIT(2)
 
@@ -42,8 +42,7 @@ static void save_modes(struct k_work *work)
 {
 	ARG_UNUSED(work);
 
-	uint8_t modes = (uconsole_is_locked() ? SAVED_LOCK : 0) |
-		(uconsole_raw_enabled() ? SAVED_RAW : 0) |
+	uint8_t modes = (uconsole_raw_enabled() ? SAVED_RAW : 0) |
 		(zmk_keymap_layer_active(GAMEPAD_LAYER) ? SAVED_GAMEPAD : 0);
 
 	settings_save_one("uconsole/modes", &modes, sizeof(modes));
@@ -75,8 +74,6 @@ static int load_modes(const char *name, size_t len, settings_read_cb read, void 
 	if (modes & SAVED_GAMEPAD) {
 		zmk_keymap_layer_activate(GAMEPAD_LAYER, false);
 	}
-	atomic_set(&locked, (modes & SAVED_LOCK) != 0);
-	uconsole_backlight_lock_changed();
 	return 0;
 }
 
@@ -128,7 +125,6 @@ static void toggle_lock(struct zmk_position_state_changed event)
 	bool enable = !uconsole_is_locked();
 
 	atomic_set(&locked, enable);
-	schedule_save();
 	uconsole_trackball_reset_motion();
 	uconsole_backlight_lock_changed();
 
