@@ -5,6 +5,11 @@
 #include <st/f1/stm32f103r(8-b)tx-pinctrl.dtsi>
 #include "uconsole_layout.dtsi"
 
+/* Only the keymap diagram needs the key positions. */
+&uconsole_layout {
+	/delete-property/ keys;
+};
+
 / {
 	model = "ClockworkPi uConsole keyboard";
 	compatible = "clockworkpi,uconsole-keyboard";
