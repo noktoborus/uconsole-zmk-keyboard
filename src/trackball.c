@@ -2,11 +2,11 @@
 
 #include "backlight.h"
 #include "lock.h"
+#include "trackball_hid.h"
 
 #include <drivers/behavior.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
-#include <zephyr/input/input.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
 #include <zmk/behavior.h>
@@ -216,20 +216,6 @@ static void scale_motion(int32_t *x, int32_t *y, bool raw)
 	}
 }
 
-static void send_motion(int32_t x, int32_t y, bool scroll)
-{
-	const struct device *dev = DEVICE_DT_GET(TRACKBALL_NODE);
-
-	if (x != 0) {
-		input_report_rel(dev, scroll ? INPUT_REL_HWHEEL : INPUT_REL_X,
-			 x, y == 0, K_FOREVER);
-	}
-	if (y != 0) {
-		input_report_rel(dev, scroll ? INPUT_REL_WHEEL : INPUT_REL_Y,
-			 scroll ? -y : y, true, K_FOREVER);
-	}
-}
-
 static int32_t pending_x;
 static int32_t pending_y;
 static int32_t scroll_remainder_x;
@@ -273,7 +259,7 @@ static void send_output_part(struct k_work *work)
 	pending_y -= y;
 	output_parts--;
 
-	send_motion(x, y, report_scroll);
+	trackball_hid_motion(x, y, report_scroll);
 	if (output_parts > 0 && (pending_x != 0 || pending_y != 0)) {
 		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(OUTPUT_MS));
 	}
@@ -307,7 +293,7 @@ static void report_steps(struct k_work *work)
 		y = scroll_steps(y, &scroll_remainder_y);
 	}
 	if (raw) {
-		send_motion(x, y, scroll);
+		trackball_hid_motion(x, y, scroll);
 	} else if (x != 0 || y != 0) {
 		pending_x += x;
 		pending_y += y;
@@ -448,4 +434,4 @@ static int trackball_init(const struct device *dev)
 }
 
 DEVICE_DT_DEFINE(TRACKBALL_NODE, trackball_init, NULL, NULL, NULL,
-		 POST_KERNEL, CONFIG_INPUT_INIT_PRIORITY, NULL);
+		 POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);

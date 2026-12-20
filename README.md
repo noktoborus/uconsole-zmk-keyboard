@@ -3,6 +3,13 @@
 ZMK firmware for the stock ClockworkPi uConsole keyboard with USB
 keyboard, mouse and gamepad support.
 
+The USB product name is `uConsole Trackball`. The keyboard and
+media keys share HID interface 0. The gamepad uses interface 1. The
+trackball uses interface 2 and sends standard mouse reports.
+The standard systemd mouse database uses `Trackball` in the name
+to set `ID_INPUT_TRACKBALL=1` for the pointer.
+Update [Sway bindings](docs/sway.md) that use the old keyboard name.
+
 ## Build and flash
 
 Run one command from the project directory.

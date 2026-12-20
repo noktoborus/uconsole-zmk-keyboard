@@ -16,15 +16,15 @@
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
     <text class="heading" x="18" y="32">Base</text>
     <g><title>0: &amp;kp UP</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">↑</text></g>
-    <g><title>1: &amp;mkp LCLK</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">LMB</text></g>
+    <g><title>1: &amp;tb LCLK</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">LMB</text></g>
     <g><title>2: &amp;kp K_MENU</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">Menu</text></g>
     <g><title>3: &amp;kp SYSREQ</title><rect class="key" x="620.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="671.0" y="62.0">3</text><text class="legend" x="648.0" y="83.0">SysRq</text></g>
     <g><title>4: &amp;kp LEFT</title><rect class="key" x="35.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="86.0" y="122.0">4</text><text class="legend" x="63.0" y="143.0">←</text></g>
     <g><title>5: &amp;kp RIGHT</title><rect class="key" x="125.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="176.0" y="122.0">5</text><text class="legend" x="153.0" y="143.0">→</text></g>
-    <g><title>6: &amp;mkp RCLK</title><rect class="key" x="245.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="296.0" y="122.0">6</text><text class="legend" x="273.0" y="143.0">RMB</text></g>
+    <g><title>6: &amp;tb RCLK</title><rect class="key" x="245.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="296.0" y="122.0">6</text><text class="legend" x="273.0" y="143.0">RMB</text></g>
     <g><title>7: &amp;kp C_AC_BACK</title><rect class="key" x="590.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="641.0" y="122.0">7</text><text class="legend" x="618.0" y="143.0">Back</text></g>
     <g><title>8: &amp;kp C_AC_FORWARD</title><rect class="key" x="650.0" y="111.0" width="56.0" height="56.0" rx="5"/><text class="position" x="701.0" y="122.0">8</text><text class="legend" x="678.0" y="143.0">Forward</text></g>
-    <g><title>9: &amp;mkp MCLK</title><rect class="key" x="455.0" y="81.0" width="56.0" height="56.0" rx="5"/><text class="position" x="506.0" y="92.0">9</text><text class="legend" x="483.0" y="113.0">MMB</text></g>
+    <g><title>9: &amp;tb MCLK</title><rect class="key" x="455.0" y="81.0" width="56.0" height="56.0" rx="5"/><text class="position" x="506.0" y="92.0">9</text><text class="legend" x="483.0" y="113.0">MMB</text></g>
     <g><title>10: &amp;kp DOWN</title><rect class="key" x="80.0" y="171.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="182.0">10</text><text class="legend" x="108.0" y="203.0">↓</text></g>
     <g><title>11: &amp;kp ESC</title><rect class="key" x="20.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="101.0" y="272.0">11</text><text class="legend" x="63.0" y="293.0">Esc</text></g>
     <g><title>12: &amp;select_scroll</title><rect class="key" x="140.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="221.0" y="272.0">12</text><text class="legend" x="183.0" y="289.0">Select</text><text class="secondary" x="183.0" y="303.0">+ scroll</text></g>

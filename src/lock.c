@@ -1,5 +1,6 @@
 #include "lock.h"
 #include "backlight.h"
+#include "trackball_hid.h"
 
 #include <string.h>
 #include <drivers/behavior.h>
@@ -140,6 +141,7 @@ static void toggle_lock(struct zmk_position_state_changed event)
 	uconsole_backlight_lock_changed();
 
 	if (enable) {
+		trackball_hid_release_all();
 		/* Release keys that the keymap saw before the lock took effect. */
 		event.state = false;
 		for (event.position = 0; event.position < KEY_COUNT; event.position++) {

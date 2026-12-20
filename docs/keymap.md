@@ -5,6 +5,7 @@ Use the [diagram in the README](../README.md#default-keymap) to find
 zero-based positions. Keep 74 bindings in each layer. Each action and
 its arguments count as one binding. Use `&kp` for a key or media action
 and `&trans` to pass the key to a lower active layer.
+Use `&tb LCLK`, `&tb RCLK` and `&tb MCLK` for the trackball buttons.
 
 ## Add a custom layer
 

@@ -28,7 +28,7 @@ KEY_NAMES = {
 SPECIAL = {
     "mo 1": "Fn", "trans": "▽", "volume": "Vol−", "select_scroll": "Select",
     "raw_toggle": "Trackball", "sys_reset": "Reboot", "backlight_cycle": "Light",
-    "mkp LCLK": "LMB", "mkp MCLK": "MMB", "mkp RCLK": "RMB",
+    "tb LCLK": "LMB", "tb MCLK": "MMB", "tb RCLK": "RMB",
 }
 GAMEPAD_AXES = {"UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→"}
 
