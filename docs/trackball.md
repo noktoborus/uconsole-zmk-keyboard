@@ -1,5 +1,18 @@
 # Trackball acceleration
 
+Set `mode-order` in the board's [trackball node](../boards/clockworkpi/uconsole_keyboard/uconsole_keyboard.dts).
+With two modes, Fn + middle click switches between them. The saved mode
+takes priority over the first entry, even after you change the order.
+
+| Setting | With no saved mode |
+| --- | --- |
+| `mode-order = "accelerated", "raw";` | Start with acceleration (default). |
+| `mode-order = "raw", "accelerated";` | Start in Raw. |
+
+Use `mode-order = "raw";` or `mode-order = "accelerated";` to force one
+mode. Fn + middle click then has no effect. A build with both modes can
+still restore the previous choice.
+
 The firmware measures the time between sensor ticks on each moving axis.
 It uses the shorter interval for both axes so diagonal motion keeps its
 direction. It smooths the interval and lowers the gain faster when the

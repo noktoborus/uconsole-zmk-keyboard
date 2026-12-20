@@ -3,6 +3,12 @@ compatible: "clockworkpi,uconsole-trackball"
 include: base.yaml
 
 properties:
+  mode-order:
+    type: string-array
+    required: true
+    enum: ["accelerated", "raw"]
+    description: List each allowed mode once. The first is the default.
+
   direction-gpios:
     type: phandle-array
     required: true

@@ -21,8 +21,16 @@
 #define SAVED_RAW BIT(1)
 #define SAVED_GAMEPAD BIT(2)
 
+#define TRACKBALL DT_NODELABEL(trackball)
+#define MODE_COUNT DT_PROP_LEN(TRACKBALL, mode_order)
+#define RAW_FIRST DT_ENUM_HAS_VALUE_BY_IDX(TRACKBALL, mode_order, 0, raw)
+
+BUILD_ASSERT(MODE_COUNT == 1 || MODE_COUNT == 2, "List one or two trackball modes");
+BUILD_ASSERT(MODE_COUNT != 2 || RAW_FIRST != DT_ENUM_HAS_VALUE_BY_IDX(TRACKBALL, mode_order, 1, raw),
+	     "Trackball modes must be distinct");
+
 static atomic_t locked;
-static atomic_t raw;
+static atomic_t raw = ATOMIC_INIT(RAW_FIRST);
 static uint8_t held_fn;
 static bool forwarded[KEY_COUNT];
 
@@ -35,14 +43,15 @@ bool uconsole_is_locked(void)
 
 bool uconsole_raw_enabled(void)
 {
-	return atomic_get(&raw) != 0;
+	return MODE_COUNT == 1 ? RAW_FIRST : atomic_get(&raw) != 0;
 }
 
 static void save_modes(struct k_work *work)
 {
 	ARG_UNUSED(work);
 
-	uint8_t modes = (uconsole_raw_enabled() ? SAVED_RAW : 0) |
+	/* Keep the saved preference even when the build forces one mode. */
+	uint8_t modes = (atomic_get(&raw) ? SAVED_RAW : 0) |
 		(zmk_keymap_layer_active(GAMEPAD_LAYER) ? SAVED_GAMEPAD : 0);
 
 	settings_save_one("uconsole/modes", &modes, sizeof(modes));
@@ -98,9 +107,11 @@ static int toggle_raw(struct zmk_behavior_binding *binding,
 	ARG_UNUSED(binding);
 	ARG_UNUSED(event);
 
-	atomic_xor(&raw, 1);
-	uconsole_trackball_reset_motion();
-	schedule_save();
+	if (MODE_COUNT == 2) {
+		atomic_xor(&raw, 1);
+		uconsole_trackball_reset_motion();
+		schedule_save();
+	}
 	return ZMK_BEHAVIOR_OPAQUE;
 }
 
