@@ -1,7 +1,7 @@
 # Trackball acceleration
 
 Set `mode-order` in the board's [trackball node](../boards/clockworkpi/uconsole_keyboard/uconsole_keyboard.dts).
-With two modes, Fn + middle click switches between them. The saved mode
+Outside Mouse, Fn + middle click switches between the two trackball modes. The saved mode
 takes priority over the first entry, even after you change the order.
 
 | Setting | With no saved mode |
@@ -10,7 +10,7 @@ takes priority over the first entry, even after you change the order.
 | `mode-order = "raw", "accelerated";` | Start in Raw. |
 
 Use `mode-order = "raw";` or `mode-order = "accelerated";` to force one
-mode. Fn + middle click then has no effect. A build with both modes can
+mode. This leaves the Keyboard Raw switch available in Mouse. A build with both modes can
 still restore the previous choice.
 
 The firmware measures the time between sensor ticks on each moving axis.

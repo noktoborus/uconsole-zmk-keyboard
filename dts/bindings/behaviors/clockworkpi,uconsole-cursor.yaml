@@ -1,0 +1,3 @@
+description: Move the uConsole mouse pointer with an arrow key
+compatible: "clockworkpi,uconsole-cursor"
+include: one_param.yaml

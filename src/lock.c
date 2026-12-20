@@ -21,6 +21,8 @@
 /* Older firmware used bit 0 for the input lock. */
 #define SAVED_RAW BIT(1)
 #define SAVED_GAMEPAD BIT(2)
+#define SAVED_CURSOR_RAW BIT(3)
+#define MOUSE_LAYER DT_NODE_CHILD_IDX(DT_NODELABEL(mouse_layer))
 
 #define TRACKBALL DT_NODELABEL(trackball)
 #define MODE_COUNT DT_PROP_LEN(TRACKBALL, mode_order)
@@ -31,7 +33,7 @@ BUILD_ASSERT(MODE_COUNT != 2 || RAW_FIRST != DT_ENUM_HAS_VALUE_BY_IDX(TRACKBALL,
 	     "Trackball modes must be distinct");
 
 static atomic_t locked;
-static atomic_t raw = ATOMIC_INIT(RAW_FIRST);
+static atomic_t raw_modes = ATOMIC_INIT(RAW_FIRST ? SAVED_RAW : 0);
 static uint8_t held_fn;
 static bool forwarded[KEY_COUNT];
 
@@ -44,7 +46,12 @@ bool uconsole_is_locked(void)
 
 bool uconsole_raw_enabled(void)
 {
-	return MODE_COUNT == 1 ? RAW_FIRST : atomic_get(&raw) != 0;
+	return MODE_COUNT == 1 ? RAW_FIRST : (atomic_get(&raw_modes) & SAVED_RAW) != 0;
+}
+
+bool uconsole_cursor_raw(void)
+{
+	return atomic_get(&raw_modes) & SAVED_CURSOR_RAW;
 }
 
 static void save_modes(struct k_work *work)
@@ -52,7 +59,7 @@ static void save_modes(struct k_work *work)
 	ARG_UNUSED(work);
 
 	/* Keep the saved preference even when the build forces one mode. */
-	uint8_t modes = (atomic_get(&raw) ? SAVED_RAW : 0) |
+	uint8_t modes = atomic_get(&raw_modes) |
 		(zmk_keymap_layer_active(GAMEPAD_LAYER) ? SAVED_GAMEPAD : 0);
 
 	settings_save_one("uconsole/modes", &modes, sizeof(modes));
@@ -80,9 +87,10 @@ static int load_modes(const char *name, size_t len, settings_read_cb read, void 
 	if (count != sizeof(modes)) {
 		return count < 0 ? count : -EINVAL;
 	}
-	atomic_set(&raw, (modes & SAVED_RAW) != 0);
+	atomic_set(&raw_modes, modes & (SAVED_RAW | SAVED_CURSOR_RAW));
 	if (modes & SAVED_GAMEPAD) {
-		zmk_keymap_layer_activate(GAMEPAD_LAYER, false);
+		/* Restore the lock set by &tog so the first toggle turns Gamepad off. */
+		zmk_keymap_layer_activate(GAMEPAD_LAYER, true);
 	}
 	return 0;
 }
@@ -91,9 +99,15 @@ SETTINGS_STATIC_HANDLER_DEFINE(uconsole, "uconsole", NULL, load_modes, NULL, NUL
 
 static int layer_changed(const zmk_event_t *event)
 {
-	uint8_t layer = as_zmk_layer_state_changed(event)->layer;
+	const struct zmk_layer_state_changed *layer = as_zmk_layer_state_changed(event);
 
-	if (layer == GAMEPAD_LAYER) {
+	if (layer->layer == MOUSE_LAYER && !layer->state) {
+		uconsole_cursor_stop();
+	}
+	if (layer->layer == GAMEPAD_LAYER) {
+		if (layer->state) {
+			zmk_keymap_layer_deactivate(MOUSE_LAYER, true);
+		}
 		schedule_save();
 	}
 	return ZMK_EV_EVENT_BUBBLE;
@@ -108,9 +122,13 @@ static int toggle_raw(struct zmk_behavior_binding *binding,
 	ARG_UNUSED(binding);
 	ARG_UNUSED(event);
 
-	if (MODE_COUNT == 2) {
-		atomic_xor(&raw, 1);
-		uconsole_trackball_reset_motion();
+	bool cursor = zmk_keymap_layer_active(MOUSE_LAYER);
+
+	if (cursor || MODE_COUNT == 2) {
+		atomic_xor(&raw_modes, cursor ? SAVED_CURSOR_RAW : SAVED_RAW);
+		if (!cursor) {
+			uconsole_trackball_reset_motion();
+		}
 		schedule_save();
 	}
 	return ZMK_BEHAVIOR_OPAQUE;
@@ -141,6 +159,7 @@ static void toggle_lock(struct zmk_position_state_changed event)
 	uconsole_backlight_lock_changed();
 
 	if (enable) {
+		uconsole_cursor_stop();
 		trackball_hid_release_all();
 		/* Release keys that the keymap saw before the lock took effect. */
 		event.state = false;

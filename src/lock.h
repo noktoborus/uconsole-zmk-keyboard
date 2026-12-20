@@ -5,6 +5,8 @@
 
 bool uconsole_is_locked(void);
 bool uconsole_raw_enabled(void);
+bool uconsole_cursor_raw(void);
+void uconsole_cursor_stop(void);
 void uconsole_trackball_reset_motion(void);
 
 #endif

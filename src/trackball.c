@@ -5,6 +5,7 @@
 #include "trackball_hid.h"
 
 #include <drivers/behavior.h>
+#include <dt-bindings/uconsole/positions.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
@@ -125,7 +126,16 @@ static int32_t interpolate_curve(const int32_t *curve, size_t count, int32_t tim
 	return curve[count - 1];
 }
 
-static int32_t curve_gain(int32_t interval)
+static void accelerate(int32_t *x, int32_t *y, int32_t interval_x2)
+{
+	int32_t gain = interpolate_curve(acceleration_curve, ARRAY_SIZE(acceleration_curve),
+					 interval_x2);
+
+	*x *= gain;
+	*y *= gain;
+}
+
+static void filter_interval(int32_t interval)
 {
 	int32_t sample = 2 * interval;
 
@@ -137,8 +147,6 @@ static int32_t curve_gain(int32_t interval)
 	} else {
 		filtered_interval = (filtered_interval + sample + 1) / 2;
 	}
-
-	return interpolate_curve(acceleration_curve, ARRAY_SIZE(acceleration_curve), filtered_interval);
 }
 
 static int32_t motion_interval(int32_t x, int32_t y)
@@ -157,6 +165,95 @@ static bool scrolling(void)
 	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer))) ||
 	       atomic_get(&scroll_holds) != 0;
 }
+
+#define CURSOR_RAMP_MS 800
+
+/* Check the arrow directions against the physical key positions. */
+#define CHECK_ARROW(dir) \
+	BUILD_ASSERT(DT_PHA_BY_IDX(DT_NODELABEL(mouse_layer), bindings, \
+				   UCONSOLE_POS_##dir, param1) == dir)
+CHECK_ARROW(LEFT);
+CHECK_ARROW(RIGHT);
+CHECK_ARROW(UP);
+CHECK_ARROW(DOWN);
+
+static uint8_t cursor_keys;
+static uint32_t cursor_start;
+
+static void report_motion(int32_t x, int32_t y, bool scroll, bool smooth);
+static void cursor_step(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(cursor_work, cursor_step);
+
+void uconsole_cursor_stop(void)
+{
+	cursor_keys = 0;
+	k_work_cancel_delayable(&cursor_work);
+}
+
+static void cursor_step(struct k_work *work)
+{
+	int32_t x = !!(cursor_keys & BIT(RIGHT)) - !!(cursor_keys & BIT(LEFT));
+	int32_t y = !!(cursor_keys & BIT(DOWN)) - !!(cursor_keys & BIT(UP));
+
+	if ((!x && !y) || uconsole_is_locked()) {
+		return;
+	}
+
+	uint32_t now = k_uptime_get_32();
+	int32_t interval = REPORT_MS;
+
+	/* Shorten the virtual tick interval without changing the sensor filter. */
+	if (!uconsole_cursor_raw()) {
+		uint32_t elapsed = MIN(now - cursor_start, CURSOR_RAMP_MS);
+
+		interval = SLOW_INTERVAL_MS -
+			(SLOW_INTERVAL_MS - acceleration_curve[0]) * elapsed / CURSOR_RAMP_MS;
+		accelerate(&x, &y, 2 * interval);
+	}
+	report_motion(x, y, scrolling(), false);
+	k_work_reschedule(&cursor_work, K_TIMEOUT_ABS_TICKS(k_uptime_ticks() +
+							     k_ms_to_ticks_ceil32(interval)));
+}
+
+static int cursor_press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
+{
+	uint32_t dir = binding->param1;
+
+	if (dir >= DIRECTION_COUNT || uconsole_is_locked()) {
+		return ZMK_BEHAVIOR_OPAQUE;
+	}
+	/* Opposite directions are adjacent pairs in enum direction. */
+	if (!cursor_keys || (cursor_keys & BIT(dir ^ 1))) {
+		cursor_start = k_uptime_get_32();
+	}
+	cursor_keys |= BIT(dir);
+	cursor_step(NULL);
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static int cursor_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
+{
+	uint32_t dir = binding->param1;
+
+	if (dir < DIRECTION_COUNT && (cursor_keys & BIT(dir))) {
+		cursor_keys &= ~BIT(dir);
+		if (!cursor_keys) {
+			uconsole_cursor_stop();
+		} else if (cursor_keys & BIT(dir ^ 1)) {
+			cursor_start = k_uptime_get_32();
+			cursor_step(NULL);
+		}
+	}
+	return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static const struct behavior_driver_api cursor_api = {
+	.binding_pressed = cursor_press,
+	.binding_released = cursor_release,
+};
+
+BEHAVIOR_DT_DEFINE(DT_NODELABEL(cursor), NULL, NULL, NULL, NULL, POST_KERNEL,
+		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &cursor_api);
 
 static int32_t initial_glide_delta(int32_t delta, int32_t divisor)
 {
@@ -190,10 +287,8 @@ static void scale_motion(int32_t *x, int32_t *y, bool raw)
 	}
 
 	if (*x != 0 || *y != 0) {
-		int32_t gain = curve_gain(interval);
-
-		*x *= gain;
-		*y *= gain;
+		filter_interval(interval);
+		accelerate(x, y, filtered_interval);
 		int32_t divisor = MAX(1, DIV_ROUND_UP(max_axis(*x, *y), GLIDE_MAX_DELTA));
 
 		glide_x = interval <= GLIDE_INTERVAL_MS ? initial_glide_delta(*x, divisor) : 0;
@@ -267,6 +362,22 @@ static void send_output_part(struct k_work *work)
 
 static K_WORK_DELAYABLE_DEFINE(output_work, send_output_part);
 
+static void report_motion(int32_t x, int32_t y, bool scroll, bool smooth)
+{
+	if (scroll) {
+		x = scroll_steps(x, &scroll_remainder_x);
+		y = scroll_steps(y, &scroll_remainder_y);
+	}
+	if (!smooth) {
+		trackball_hid_motion(x, y, scroll);
+	} else if (x != 0 || y != 0) {
+		pending_x += x;
+		pending_y += y;
+		output_parts = OUTPUT_PARTS;
+		k_work_schedule(&output_work, K_NO_WAIT);
+	}
+}
+
 static void report_steps(struct k_work *work)
 {
 	int32_t x = atomic_set(&horizontal_steps, 0);
@@ -288,18 +399,7 @@ static void report_steps(struct k_work *work)
 
 	scale_motion(&x, &y, raw);
 
-	if (scroll) {
-		x = scroll_steps(x, &scroll_remainder_x);
-		y = scroll_steps(y, &scroll_remainder_y);
-	}
-	if (raw) {
-		trackball_hid_motion(x, y, scroll);
-	} else if (x != 0 || y != 0) {
-		pending_x += x;
-		pending_y += y;
-		output_parts = OUTPUT_PARTS;
-		k_work_schedule(&output_work, K_NO_WAIT);
-	}
+	report_motion(x, y, scroll, !raw);
 	if (glide_x != 0 || glide_y != 0) {
 		k_work_schedule(k_work_delayable_from_work(work), K_MSEC(REPORT_MS));
 	}

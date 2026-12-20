@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the three shipped layers and their physical positions."""
+"""Draw the shipped layers and their physical positions."""
 import re
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[1]
 LAYOUT = ROOT / "boards/clockworkpi/uconsole_keyboard/uconsole_layout.dtsi"
 KEYMAP = ROOT / "config/uconsole_keyboard.keymap"
-LAYERS = (("base", "Base"), ("fn", "Fn"), ("gamepad", "Gamepad"))
+LAYERS = (("base", "Base"), ("fn", "Fn"), ("gamepad", "Gamepad"), ("mouse", "Mouse"))
 SCALE = 0.6
 PANEL_HEIGHT = 636
 WIDTH = 824
@@ -27,7 +27,8 @@ KEY_NAMES = {
 }
 SPECIAL = {
     "mo 1": "Fn", "trans": "▽", "volume": "Vol−", "select_scroll": "Select",
-    "raw_toggle": "Trackball", "sys_reset": "Reboot", "backlight_cycle": "Light",
+    "raw_toggle": "Raw", "sys_reset": "Reboot", "backlight_cycle": "Light",
+    "cursor 0": "Mouse ←", "cursor 1": "Mouse →", "cursor 2": "Mouse ↑", "cursor 3": "Mouse ↓",
     "tb LCLK": "LMB", "tb MCLK": "MMB", "tb RCLK": "RMB",
 }
 GAMEPAD_AXES = {"UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→"}
@@ -65,7 +66,7 @@ def draw_key(position, geometry, binding):
         raise ValueError(f"Key {position} lies outside the panel")
 
     text = legend(binding)
-    detail = {"raw_toggle": "Raw", "volume": "⇧ Vol+", "select_scroll": "+ scroll"}.get(binding, "")
+    detail = {"volume": "⇧ Vol+", "select_scroll": "+ scroll"}.get(binding, "")
     key_class = ' class="transparent"' if binding == "trans" else ""
     center = x + width / 2
     baseline = y + height / 2 + (0 if detail else 4)
@@ -94,7 +95,7 @@ def main():
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="title description">',
         '  <title id="title">uConsole ZMK keymap</title>',
-        '  <desc id="description">Base, Fn and Gamepad in physical key order. '
+        '  <desc id="description">Base, Fn, Gamepad and Mouse in physical key order. '
         'Each key shows its zero-based binding position.</desc>',
         STYLE,
     ]

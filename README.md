@@ -33,7 +33,7 @@ dfu-util -w -d 1eaf:0003 -a 2 -D build/zephyr/zmk.bin -R
 Run `python3 scripts/draw-keymap` from the project root to regenerate the
 diagram after editing the keymap.
 
-![Physical key positions and bindings for Base, Fn and Gamepad](docs/keymap.svg)
+![Physical key positions and bindings for Base, Fn, Gamepad and Mouse](docs/keymap.svg)
 
 Numbers show positions in `bindings`, starting from 0. ▽ means the next
 active layer below handles the key.
@@ -43,17 +43,36 @@ active layer below handles the key.
 | Keys | Action |
 | --- | --- |
 | Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](docs/trackball-scroll.md). |
-| Fn + middle click | Toggle Trackball Raw. [Trackball acceleration](docs/trackball.md). |
-| Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base layer only. |
-| Select + Start within 50 ms | Toggle Gamepad. The combo consumes both presses. |
+| All four arrows within 50 ms | Toggle Mouse. Disabled in Gamepad. |
+| Fn + middle click | Toggle Keyboard Raw in Mouse or Trackball Raw in other layers. |
+| Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base and Mouse only. |
+| Select + Start within 50 ms | Toggle Gamepad. Entering Gamepad turns off Mouse. |
 | Shift + Volume | Raise volume. Either Shift works. |
 | Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
 | Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](docs/unbrick.md). |
 
 The keyboard uses Zephyr NVS to save the selected backlight level,
-Trackball Raw and Gamepad in flash. Wait a second after a change
+Trackball Raw, Keyboard Raw and Gamepad in flash. Wait a second after a change
 before unplugging the keyboard. The keyboard and trackball always
 start unlocked.
+
+## Mouse layer
+
+Press all four arrows together to switch between normal arrows and
+pointer movement. A single arrow can take up to 50 ms to respond while the keyboard
+waits for the other arrows. A reboot from Mouse returns to Normal.
+See [mode changes](docs/layers.md#mode-changes) for all transitions.
+
+Hold two arrows to move diagonally. Opposite arrows cancel each other.
+Hold Fn or Select to scroll. Release the arrows to stop without glide.
+
+In Mouse, hold Fn and press the trackball to switch between two speeds.
+
+- Accelerated (default) uses the [trackball curve](docs/trackball.md).
+  The time between virtual ticks falls from 40 to 4 ms over 800 ms.
+- Keyboard Raw sends one count per tap and repeats every 8 ms while held.
+
+The trackball keeps its own speed setting.
 
 ## Backlight
 
