@@ -37,6 +37,7 @@ active layer below handles the key.
 | --- | --- |
 | Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](docs/trackball-scroll.md). |
 | Fn + middle click | Toggle Trackball Raw. [Trackball acceleration](docs/trackball.md). |
+| Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base layer only. |
 | Select + Start within 50 ms | Toggle Gamepad. The combo consumes both presses. |
 | Shift + Volume | Raise volume. Either Shift works. |
 | Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
