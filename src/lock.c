@@ -39,6 +39,17 @@ static bool forwarded[KEY_COUNT];
 
 int __real_raise_zmk_position_state_changed(struct zmk_position_state_changed event);
 
+/* The scanner and the fade worker both run on the system work queue. */
+bool uconsole_key_held(void)
+{
+	for (size_t i = 0; i < KEY_COUNT; i++) {
+		if (forwarded[i]) {
+			return true;
+		}
+	}
+	return false;
+}
+
 bool uconsole_is_locked(void)
 {
 	return atomic_get(&locked) != 0;
@@ -203,5 +214,6 @@ int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev
 	}
 
 	forwarded[event.position] = event.state;
+	uconsole_backlight_activity(k_uptime_get_32());
 	return __real_raise_zmk_position_state_changed(event);
 }

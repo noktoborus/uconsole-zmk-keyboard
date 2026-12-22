@@ -8,7 +8,6 @@
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
-#include <zmk/events/position_state_changed.h>
 
 #define IDLE_MS 5000
 #define FADE_OUT_MS 2000
@@ -18,7 +17,6 @@
 static const struct pwm_dt_spec backlight_pwm = PWM_DT_SPEC_GET(DT_CHILD(DT_DRV_INST(0), keys));
 static K_MUTEX_DEFINE(backlight_lock);
 static atomic_t last_activity;
-static atomic_t held_keys;
 static atomic_t enabled;
 static atomic_t dimmed;
 
@@ -53,7 +51,7 @@ static void update_fade(struct k_work *work)
 	}
 
 	uint32_t idle_for = k_uptime_get_32() - (uint32_t)atomic_get(&last_activity);
-	bool held = atomic_get(&held_keys) > 0;
+	bool held = uconsole_key_held();
 	uint32_t next = selected_level;
 
 	if (!held && idle_for >= IDLE_MS) {
@@ -96,23 +94,6 @@ void uconsole_backlight_lock_changed(void)
 	atomic_set(&last_activity, k_uptime_get_32());
 	k_work_reschedule(&fade_work, K_NO_WAIT);
 }
-
-static int position_changed(const zmk_event_t *event)
-{
-	const struct zmk_position_state_changed *position = as_zmk_position_state_changed(event);
-
-	if (position->state) {
-		atomic_inc(&held_keys);
-	} else if (atomic_get(&held_keys) > 0) {
-		atomic_dec(&held_keys);
-	}
-
-	uconsole_backlight_activity(k_uptime_get_32());
-	return ZMK_EV_EVENT_BUBBLE;
-}
-
-ZMK_LISTENER(uconsole_backlight, position_changed);
-ZMK_SUBSCRIPTION(uconsole_backlight, zmk_position_state_changed);
 
 static int set_brightness(const struct device *dev, uint32_t led, uint8_t brightness)
 {

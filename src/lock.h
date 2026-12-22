@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+bool uconsole_key_held(void);
 bool uconsole_is_locked(void);
 bool uconsole_raw_enabled(void);
 bool uconsole_cursor_raw(void);
