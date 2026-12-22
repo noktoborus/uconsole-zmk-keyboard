@@ -32,7 +32,7 @@ for the keyboard to save the change.
 ## Remove a layer
 
 1. Remove or replace the bindings that activate the layer. In the
-   example above, restore `&trans` at the `Q` position in the Fn layer.
+   example above, restore `&none` at the `Q` position in the Fn layer.
 2. Delete the `custom` node from `keymap`.
 3. If any layer followed the deleted node, update the numbers that
    target those later layers. Check `&mo`, `&tog`, any layer changes in

@@ -95,7 +95,7 @@
 
         base {
             bindings = <
-                &kp UP  &tb LCLK  &kp K_MENU  &kp SYSREQ  &kp LEFT  &kp RIGHT
+                &kp UP  &tb LCLK  &kp K_MENU  &kp F14  &kp LEFT  &kp RIGHT
                 &tb RCLK  &kp C_AC_BACK  &kp C_AC_FORWARD  &tb MCLK  &kp DOWN  &kp ESC
                 &select_scroll  &kp LGUI  &volume  &kp LBKT  &kp RBKT  &kp FSLH
                 &kp MINUS  &kp EQUAL  &kp BSLH  &kp GRAVE  &kp N1  &kp N2
@@ -115,15 +115,15 @@
             bindings = <
                 &kp PG_UP  &trans  &trans  &trans  &kp HOME  &kp END
                 &trans  &trans  &trans  &raw_toggle  &kp PG_DN  &trans
-                &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &trans
-                &kp F11  &kp F12  &trans  &trans  &kp F1  &kp F2
+                &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &kp F15
+                &kp F11  &kp F12  &kp F13  &kp F20  &kp F1  &kp F2
                 &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8
-                &kp F9  &kp F10  &kp DEL  &kp CAPS  &trans  &trans
-                &trans  &trans  &trans  &trans  &kp PG_UP  &kp INS
-                &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &kp HOME  &kp END  &kp PG_DN  &trans
-                &trans  &trans  &trans  &trans  &kp C_AC_CUT  &kp C_AC_COPY
-                &kp C_AC_PASTE  &trans  &trans  &trans  &kp C_BRI_DN  &kp C_BRI_UP
+                &kp F9  &kp F10  &kp DEL  &kp CAPS  &none  &kp F21
+                &none  &none  &none  &none  &kp PG_UP  &kp INS
+                &none  &none  &trans  &none  &none  &none
+                &none  &none  &kp HOME  &kp END  &kp PG_DN  &none
+                &trans  &trans  &trans  &none  &kp C_AC_CUT  &kp C_AC_COPY
+                &kp C_AC_PASTE  &kp F22  &none  &none  &kp C_BRI_DN  &kp C_BRI_UP
                 &trans  &sys_reset  &trans  &kp LGUI  &backlight_cycle  &kp RGUI
                 &trans  &sys_reset
             >;

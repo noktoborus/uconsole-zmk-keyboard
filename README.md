@@ -36,7 +36,8 @@ diagram after editing the keymap.
 ![Physical key positions and bindings for Base, Fn, Gamepad and Mouse](docs/keymap.svg)
 
 Numbers show positions in `bindings`, starting from 0. ▽ means the next
-active layer below handles the key.
+active layer below handles the key. On the Fn layer, letters without
+an assigned action do nothing (`none`).
 
 ## Key combinations
 
@@ -47,6 +48,8 @@ active layer below handles the key.
 | Fn + middle click | Toggle Keyboard Raw in Mouse or Trackball Raw in other layers. |
 | Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base and Mouse only. |
 | Select + Start within 50 ms | Toggle Gamepad. Entering Gamepad turns off Mouse. |
+| Fn + W | Send F21 for a host Wi-Fi shortcut (Sway keycode 199). |
+| Fn + B | Send F22 for a host Bluetooth shortcut (Sway keycode 200). |
 | Shift + Volume | Raise volume. Either Shift works. |
 | Fn + Esc | Toggle the input lock. Uses the physical Fn and Esc positions. |
 | Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](docs/unbrick.md). |
