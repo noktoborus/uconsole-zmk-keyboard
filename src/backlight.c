@@ -8,20 +8,36 @@
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
+#include <zmk/events/usb_conn_state_changed.h>
+#include <zmk/usb.h>
 
 #define IDLE_MS 5000
 #define FADE_OUT_MS 2000
 #define FADE_STEP_MS 4
+#define BLINK_STEP_MS 200
+#define WAKE_BLINKS 3
 #define FULL_LIGHTNESS 1000
 
 static const struct pwm_dt_spec backlight_pwm = PWM_DT_SPEC_GET(DT_CHILD(DT_DRV_INST(0), keys));
 static K_MUTEX_DEFINE(backlight_lock);
 static atomic_t last_activity;
 static atomic_t enabled;
+static atomic_t active;
 static atomic_t dimmed;
 
 static uint32_t selected_level;
 static uint32_t lightness;
+static uint8_t blink_steps;
+
+static bool usb_ready(void)
+{
+	return zmk_usb_is_hid_ready() && zmk_usb_get_status() != USB_DC_SUSPEND;
+}
+
+static bool can_light(void)
+{
+	return atomic_get(&active) && usb_ready() && !uconsole_is_locked();
+}
 
 static int write_lightness(void)
 {
@@ -41,13 +57,28 @@ static void update_fade(struct k_work *work)
 {
 	k_mutex_lock(&backlight_lock, K_FOREVER);
 
-	if (uconsole_is_locked() && lightness != 0) {
-		lightness = 0;
-		write_lightness();
-	}
-	if (selected_level == 0 || uconsole_is_locked()) {
+	if (!can_light() || selected_level == 0) {
+		if (uconsole_is_locked() || selected_level == 0) {
+			blink_steps = 0;
+		}
+		if (lightness != 0) {
+			lightness = 0;
+			write_lightness();
+		}
 		k_mutex_unlock(&backlight_lock);
 		return;
+	}
+
+	if (blink_steps) {
+		/* The last step restores the selected level and starts the idle timer. */
+		if (--blink_steps != 0) {
+			lightness = (blink_steps % 2 == 0) ? FULL_LIGHTNESS : 0;
+			write_lightness();
+			k_work_schedule(k_work_delayable_from_work(work), K_MSEC(BLINK_STEP_MS));
+			k_mutex_unlock(&backlight_lock);
+			return;
+		}
+		atomic_set(&last_activity, k_uptime_get_32());
 	}
 
 	uint32_t idle_for = k_uptime_get_32() - (uint32_t)atomic_get(&last_activity);
@@ -77,8 +108,39 @@ static void update_fade(struct k_work *work)
 
 static K_WORK_DELAYABLE_DEFINE(fade_work, update_fade);
 
+static int usb_changed(const zmk_event_t *event)
+{
+	ARG_UNUSED(event);
+	enum usb_dc_status_code status = zmk_usb_get_status();
+
+	k_mutex_lock(&backlight_lock, K_FOREVER);
+	if (!usb_ready()) {
+		atomic_clear(&active);
+		atomic_clear(&dimmed);
+		/* Keep the remaining steps across a bus reset during wake. */
+		if (status == USB_DC_SUSPEND && zmk_usb_is_hid_ready()) {
+			blink_steps = 2 * WAKE_BLINKS + 1;
+		} else if (status == USB_DC_DISCONNECTED) {
+			blink_steps = 0;
+		}
+		k_work_reschedule(&fade_work, K_NO_WAIT);
+	} else if (blink_steps && !atomic_get(&active)) {
+		atomic_set(&active, 1);
+		k_work_reschedule(&fade_work, K_NO_WAIT);
+	}
+	k_mutex_unlock(&backlight_lock);
+	return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(uconsole_backlight, usb_changed);
+ZMK_SUBSCRIPTION(uconsole_backlight, zmk_usb_conn_state_changed);
+
 void uconsole_backlight_activity(uint32_t now)
 {
+	if (!usb_ready()) {
+		return;
+	}
+	atomic_set(&active, 1);
 	atomic_set(&last_activity, now);
 	if (atomic_get(&enabled)) {
 		if (atomic_get(&dimmed)) {
@@ -91,6 +153,7 @@ void uconsole_backlight_activity(uint32_t now)
 
 void uconsole_backlight_lock_changed(void)
 {
+	atomic_set(&active, usb_ready() && !uconsole_is_locked());
 	atomic_set(&last_activity, k_uptime_get_32());
 	k_work_reschedule(&fade_work, K_NO_WAIT);
 }
@@ -104,14 +167,17 @@ static int set_brightness(const struct device *dev, uint32_t led, uint8_t bright
 	}
 
 	k_mutex_lock(&backlight_lock, K_FOREVER);
+	if (usb_ready()) {
+		blink_steps = 0;
+	}
 	selected_level = brightness * (FULL_LIGHTNESS / 100);
-	lightness = uconsole_is_locked() ? 0 : selected_level;
+	lightness = can_light() ? selected_level : 0;
 	atomic_set(&last_activity, k_uptime_get_32());
 	atomic_clear(&dimmed);
 	atomic_set(&enabled, brightness > 0);
 	int result = write_lightness();
 
-	if (brightness > 0 && !uconsole_is_locked()) {
+	if (lightness > 0) {
 		k_work_reschedule(&fade_work, K_MSEC(IDLE_MS));
 	} else {
 		k_work_cancel_delayable(&fade_work);
