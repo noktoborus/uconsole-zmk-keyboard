@@ -22,6 +22,8 @@ docker compose run --rm build  # Run make build to compile the firmware.
 For Podman, use `podman compose` in both commands. Repeat only the
 second command after editing the firmware. The service keeps the west
 workspace in a named volume. The image uses Arm GNU Toolchain 14.3.Rel1.
+GitHub Actions caches the west sources by the hash of `west.yml`.
+Each run updates the sources and builds the firmware from scratch.
 
 In a prepared Zephyr environment, run `make build` directly. It runs
 `make update` to fetch the sources, builds for `uconsole_keyboard` and

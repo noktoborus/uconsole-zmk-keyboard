@@ -19,11 +19,21 @@ jobs:
       - name: Build the toolchain image
         run: docker compose build
 
+      - name: Cache west dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            build/west/zmk
+            build/west/zephyr
+            build/west/modules
+          key: west-${{ runner.os }}-${{ hashFiles('west.yml') }}
+
       - name: Build zmk.bin
         run: |
           build_date=$(date -u +%Y.%m.%d)
           echo "FIRMWARE_VERSION=${build_date}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
-          docker compose run --rm build
+          docker compose run --rm --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e UCONSOLE_WEST_DIR=/src/build/west build
 
       - name: Upload firmware
         uses: actions/upload-artifact@v6
