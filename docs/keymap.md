@@ -20,8 +20,8 @@ while it is active.
                  &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &kp F15
                  &kp F11  &kp F12  &kp F13  &kp F20  &kp F1  &kp F2
                  &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8
--                &kp F9  &kp F10  &kp DEL  &kp CAPS  &none  &kp F21
-+                &kp F9  &kp F10  &kp DEL  &kp CAPS  &tog 4  &kp F21
+-                &kp F9  &kp F10  &kp DEL  &kp CAPS  &none  &kp F18
++                &kp F9  &kp F10  &kp DEL  &kp CAPS  &tog 4  &kp F18
                  &none  &none  &none  &none  &kp PG_UP  &kp INS
                  &none  &none  &trans  &none  &none  &none
                  &none  &none  &kp HOME  &kp END  &kp PG_DN  &none

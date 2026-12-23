@@ -128,7 +128,7 @@
     <g><title>32: &amp;kp DEL</title><rect class="key" x="710.0" y="321.0" width="86.0" height="56.0" rx="5"/><text class="position" x="791.0" y="332.0">32</text><text class="legend" x="753.0" y="353.0">Delete</text></g>
     <g><title>33: &amp;kp CAPS</title><rect class="key" x="20.0" y="381.0" width="71.0" height="56.0" rx="5"/><text class="position" x="86.0" y="392.0">33</text><text class="legend" x="55.5" y="413.0">Caps</text></g>
     <g><title>34: &amp;none</title><rect class="key" x="95.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="146.0" y="392.0">34</text><text class="legend" x="123.0" y="413.0">none</text></g>
-    <g><title>35: &amp;kp F21</title><rect class="key" x="155.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="206.0" y="392.0">35</text><text class="legend" x="183.0" y="413.0">F21</text></g>
+    <g><title>35: &amp;kp F18</title><rect class="key" x="155.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="206.0" y="392.0">35</text><text class="legend" x="183.0" y="413.0">F18</text></g>
     <g><title>36: &amp;none</title><rect class="key" x="215.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="392.0">36</text><text class="legend" x="243.0" y="413.0">none</text></g>
     <g><title>37: &amp;none</title><rect class="key" x="275.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="326.0" y="392.0">37</text><text class="legend" x="303.0" y="413.0">none</text></g>
     <g><title>38: &amp;none</title><rect class="key" x="335.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="386.0" y="392.0">38</text><text class="legend" x="363.0" y="413.0">none</text></g>
@@ -154,7 +154,7 @@
     <g><title>58: &amp;kp C_AC_CUT</title><rect class="key" x="170.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="221.0" y="512.0">58</text><text class="legend" x="198.0" y="533.0">Cut</text></g>
     <g><title>59: &amp;kp C_AC_COPY</title><rect class="key" x="230.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="281.0" y="512.0">59</text><text class="legend" x="258.0" y="533.0">Copy</text></g>
     <g><title>60: &amp;kp C_AC_PASTE</title><rect class="key" x="290.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="341.0" y="512.0">60</text><text class="legend" x="318.0" y="533.0">Paste</text></g>
-    <g><title>61: &amp;kp F22</title><rect class="key" x="350.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="401.0" y="512.0">61</text><text class="legend" x="378.0" y="533.0">F22</text></g>
+    <g><title>61: &amp;kp F19</title><rect class="key" x="350.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="401.0" y="512.0">61</text><text class="legend" x="378.0" y="533.0">F19</text></g>
     <g><title>62: &amp;none</title><rect class="key" x="410.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="461.0" y="512.0">62</text><text class="legend" x="438.0" y="533.0">none</text></g>
     <g><title>63: &amp;none</title><rect class="key" x="470.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="521.0" y="512.0">63</text><text class="legend" x="498.0" y="533.0">none</text></g>
     <g><title>64: &amp;kp C_BRI_DN</title><rect class="key" x="530.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="581.0" y="512.0">64</text><text class="legend" x="558.0" y="533.0">Bri−</text></g>

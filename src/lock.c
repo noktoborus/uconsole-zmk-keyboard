@@ -182,7 +182,7 @@ static void toggle_lock(struct zmk_position_state_changed event)
 		}
 	}
 
-	uint16_t usage = enable ? HID_USAGE_KEY_KEYBOARD_F18 : HID_USAGE_KEY_KEYBOARD_F19;
+	uint16_t usage = enable ? HID_USAGE_KEY_KEYBOARD_F21 : HID_USAGE_KEY_KEYBOARD_F22;
 	uint32_t keycode = ZMK_HID_USAGE(HID_USAGE_KEY, usage);
 	raise_zmk_keycode_state_changed_from_encoded(keycode, true, event.timestamp);
 	raise_zmk_keycode_state_changed_from_encoded(keycode, false, event.timestamp);
