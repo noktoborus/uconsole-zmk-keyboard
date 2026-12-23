@@ -23,7 +23,7 @@ while it is active.
 -                &kp F9  &kp F10  &kp DEL  &kp CAPS  &none  &kp F18
 +                &kp F9  &kp F10  &kp DEL  &kp CAPS  &tog 4  &kp F18
                  &none  &none  &none  &none  &kp PG_UP  &kp INS
-                 &none  &none  &trans  &none  &none  &none
+                 &none  &none  &none  &none  &none  &none
                  &none  &none  &kp HOME  &kp END  &kp PG_DN  &none
 @@ -164,5 +164,23 @@
                  &trans  &trans

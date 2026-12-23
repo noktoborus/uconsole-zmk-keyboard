@@ -46,7 +46,7 @@ diagram after editing the keymap.
 ![Physical key positions and bindings for Base, Fn, Gamepad and Mouse](docs/keymap.svg)
 
 Numbers show positions in `bindings`, starting from 0. ▽ means the next
-active layer below handles the key. On the Fn layer, letters without
+active layer below handles the key. On the Fn layer, letters and punctuation without
 an assigned action do nothing (`none`).
 
 ## Key combinations
