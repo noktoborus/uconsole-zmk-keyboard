@@ -15,6 +15,7 @@
 #define FADE_OUT_MS 2000
 #define FADE_STEP_MS 4
 #define BLINK_STEP_MS 200
+#define SLEEP_BLINKS 2
 #define WAKE_BLINKS 3
 #define FULL_LIGHTNESS 1000
 
@@ -28,6 +29,7 @@ static atomic_t dimmed;
 static uint32_t selected_level;
 static uint32_t lightness;
 static uint8_t blink_steps;
+static bool suspended;
 
 static bool usb_ready(void)
 {
@@ -57,20 +59,11 @@ static void update_fade(struct k_work *work)
 {
 	k_mutex_lock(&backlight_lock, K_FOREVER);
 
-	if (!can_light() || selected_level == 0) {
-		if (uconsole_is_locked() || selected_level == 0) {
-			blink_steps = 0;
-		}
-		if (lightness != 0) {
-			lightness = 0;
-			write_lightness();
-		}
-		k_mutex_unlock(&backlight_lock);
-		return;
+	bool sleep_signal = suspended && zmk_usb_get_status() == USB_DC_SUSPEND;
+	if (uconsole_is_locked() || selected_level == 0) {
+		blink_steps = 0;
 	}
-
-	if (blink_steps) {
-		/* The last step restores the selected level and starts the idle timer. */
+	if (blink_steps && (sleep_signal || can_light())) {
 		if (--blink_steps != 0) {
 			lightness = (blink_steps % 2 == 0) ? FULL_LIGHTNESS : 0;
 			write_lightness();
@@ -79,6 +72,15 @@ static void update_fade(struct k_work *work)
 			return;
 		}
 		atomic_set(&last_activity, k_uptime_get_32());
+	}
+
+	if (!can_light() || selected_level == 0) {
+		if (lightness != 0) {
+			lightness = 0;
+			write_lightness();
+		}
+		k_mutex_unlock(&backlight_lock);
+		return;
 	}
 
 	uint32_t idle_for = k_uptime_get_32() - (uint32_t)atomic_get(&last_activity);
@@ -112,19 +114,26 @@ static int usb_changed(const zmk_event_t *event)
 {
 	ARG_UNUSED(event);
 	enum usb_dc_status_code status = zmk_usb_get_status();
+	bool sleep = status == USB_DC_SUSPEND;
 
 	k_mutex_lock(&backlight_lock, K_FOREVER);
-	if (!usb_ready()) {
+	if (!zmk_usb_is_hid_ready()) {
 		atomic_clear(&active);
-		atomic_clear(&dimmed);
-		/* Keep the remaining steps across a bus reset during wake. */
-		if (status == USB_DC_SUSPEND && zmk_usb_is_hid_ready()) {
-			blink_steps = 2 * WAKE_BLINKS + 1;
-		} else if (status == USB_DC_DISCONNECTED) {
+		/* A bus reset during wake pauses the signal until USB is ready. */
+		if (status == USB_DC_DISCONNECTED) {
+			suspended = false;
 			blink_steps = 0;
 		}
 		k_work_reschedule(&fade_work, K_NO_WAIT);
-	} else if (blink_steps && !atomic_get(&active)) {
+	} else if (sleep != suspended) {
+		suspended = sleep;
+		atomic_set(&active, !sleep);
+		atomic_clear(&dimmed);
+		/* Start with a gap if the keys are already lit. */
+		uint8_t flashes = sleep ? SLEEP_BLINKS : WAKE_BLINKS;
+		blink_steps = 2 * flashes + 1 + (lightness != 0);
+		k_work_reschedule(&fade_work, K_NO_WAIT);
+	} else if (!sleep && blink_steps && !atomic_get(&active)) {
 		atomic_set(&active, 1);
 		k_work_reschedule(&fade_work, K_NO_WAIT);
 	}
@@ -167,7 +176,7 @@ static int set_brightness(const struct device *dev, uint32_t led, uint8_t bright
 	}
 
 	k_mutex_lock(&backlight_lock, K_FOREVER);
-	if (usb_ready()) {
+	if (usb_ready() || brightness == 0) {
 		blink_steps = 0;
 	}
 	selected_level = brightness * (FULL_LIGHTNESS / 100);

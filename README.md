@@ -94,11 +94,12 @@ At startup the light stays off until USB is ready and you press a key
 or move the trackball. After five seconds without input, the backlight
 fades out over two seconds. A held key keeps the light on.
 
-USB suspend turns the light off and blocks input from lighting it.
-When USB resumes, the light flashes three times at full brightness
-before returning to the chosen level. Each flash and gap lasts 200 ms.
-The idle timer starts after the last gap. The light stays off if the
-keyboard is locked or the chosen brightness is zero.
+On USB suspend the light flashes twice and stays off. Key presses and
+trackball movement cannot turn it back on while USB is suspended.
+On resume the light flashes three times, returns to the chosen level
+and starts the idle timer. Each flash uses full brightness. Flashes
+and gaps last 200 ms each. The light stays off if the keyboard is
+locked or the chosen brightness is zero.
 
 ## Documentation
 
