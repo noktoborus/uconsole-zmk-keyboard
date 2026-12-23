@@ -32,7 +32,7 @@ RULE comment.lang = simplified english
 
 ## Build
 
-RULE build.env : use the dev shell for builds and checks
+RULE build.env : run `make build` in the build service or a Zephyr environment
 RULE build.cache : take cache settings from the caller
 RULE checks : build the affected targets before reporting work done
 

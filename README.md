@@ -12,12 +12,20 @@ Update [Sway bindings](docs/sway.md) that use the old keyboard name.
 
 ## Build and flash
 
-Run one command from the project directory.
+Run these commands from the project directory.
 
-- Podman Compose: `podman compose run --rm build`
-- Docker Compose: `docker compose run --rm build`
-- Nix: `nix develop --command ./scripts/build`
-- west: `./scripts/build` in a prepared Zephyr build environment
+```sh
+docker compose build           # Build only the toolchain image.
+docker compose run --rm build  # Run make build to compile the firmware.
+```
+
+For Podman, use `podman compose` in both commands. Repeat only the
+second command after editing the firmware. The service keeps the west
+workspace in a named volume. The image uses Arm GNU Toolchain 14.3.Rel1.
+
+In a prepared Zephyr environment, run `make build` directly. It runs
+`make update` to fetch the sources, builds for `uconsole_keyboard` and
+copies the binary and link map to `build/zephyr/`.
 
 The firmware is written to `build/zephyr/zmk.bin`. Flash it with the
 keyboard in DFU mode.

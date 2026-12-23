@@ -16,14 +16,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Nix
-        uses: cachix/install-nix-action@v31
+      - name: Build the toolchain image
+        run: docker compose build
 
       - name: Build zmk.bin
         run: |
           build_date=$(date -u +%Y.%m.%d)
           echo "FIRMWARE_VERSION=${build_date}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
-          nix develop --command ./scripts/build
+          docker compose run --rm build
 
       - name: Upload firmware
         uses: actions/upload-artifact@v6
