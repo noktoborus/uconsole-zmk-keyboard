@@ -41,6 +41,7 @@ STYLE = """  <style>
     .transparent .key { fill: #fff; }
     .legend { fill: #24292e; font-size: 11px; text-anchor: middle; }
     .transparent .legend { fill: #57606a; }
+    .trackball { fill: #24292e; font-size: 13px; font-weight: 700; text-anchor: middle; }
     .position { fill: #57606a; font-size: 9px; text-anchor: end; }
     .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
   </style>"""
@@ -96,7 +97,8 @@ def main():
         f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="title description">',
         '  <title id="title">uConsole ZMK keymap</title>',
         '  <desc id="description">Base, Fn, Gamepad and Mouse in physical key order. '
-        'Each key shows its zero-based binding position.</desc>',
+        'Each key shows its zero-based binding position. The trackball moves the cursor '
+        'in Base and Gamepad and scrolls in Fn and Mouse.</desc>',
         STYLE,
     ]
     for number, (node, title) in enumerate(LAYERS):
@@ -107,10 +109,14 @@ def main():
         if len(bindings) != len(positions):
             raise ValueError(f"Layer {node} has {len(bindings)} bindings")
 
+        motion = "Scroll" if node in ("fn", "mouse") else "Move cursor"
         svg.extend([
             f'  <g id="{node}" transform="translate(0 {number * PANEL_HEIGHT})">',
             f'    <rect class="panel" x="1" y="1" width="{WIDTH - 2}" height="{PANEL_HEIGHT - 12}" rx="8"/>',
             f'    <text class="heading" x="18" y="32">{title}</text>',
+            '    <text class="trackball" x="483" y="162">Trackball</text>',
+            f'    <text class="trackball" x="483" y="183">← → {motion} left / right</text>',
+            f'    <text class="trackball" x="483" y="203">↑ ↓ {motion} up / down</text>',
         ])
         for index, (geometry, binding) in enumerate(zip(positions, bindings, strict=True)):
             svg.append(draw_key(index, geometry[:4], binding))

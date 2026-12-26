@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="824" height="2544" viewBox="0 0 824 2544" role="img" aria-labelledby="title description">
   <title id="title">uConsole ZMK keymap</title>
-  <desc id="description">Base, Fn, Gamepad and Mouse in physical key order. Each key shows its zero-based binding position.</desc>
+  <desc id="description">Base, Fn, Gamepad and Mouse in physical key order. Each key shows its zero-based binding position. The trackball moves the cursor in Base and Gamepad and scrolls in Fn and Mouse.</desc>
   <style>
     svg { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     .panel { fill: #fff; stroke: #c9cccf; }
@@ -9,12 +9,16 @@
     .transparent .key { fill: #fff; }
     .legend { fill: #24292e; font-size: 11px; text-anchor: middle; }
     .transparent .legend { fill: #57606a; }
+    .trackball { fill: #24292e; font-size: 13px; font-weight: 700; text-anchor: middle; }
     .position { fill: #57606a; font-size: 9px; text-anchor: end; }
     .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
   </style>
   <g id="base" transform="translate(0 0)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
     <text class="heading" x="18" y="32">Base</text>
+    <text class="trackball" x="483" y="162">Trackball</text>
+    <text class="trackball" x="483" y="183">← → Move cursor left / right</text>
+    <text class="trackball" x="483" y="203">↑ ↓ Move cursor up / down</text>
     <g><title>0: &amp;kp UP</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">↑</text></g>
     <g><title>1: &amp;tb LCLK</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">LMB</text></g>
     <g><title>2: &amp;kp K_MENU</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">Menu</text></g>
@@ -93,6 +97,9 @@
   <g id="fn" transform="translate(0 636)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
     <text class="heading" x="18" y="32">Fn</text>
+    <text class="trackball" x="483" y="162">Trackball</text>
+    <text class="trackball" x="483" y="183">← → Scroll left / right</text>
+    <text class="trackball" x="483" y="203">↑ ↓ Scroll up / down</text>
     <g><title>0: &amp;kp PG_UP</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">PgUp</text></g>
     <g class="transparent"><title>1: &amp;trans</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">▽</text></g>
     <g class="transparent"><title>2: &amp;trans</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">▽</text></g>
@@ -171,6 +178,9 @@
   <g id="gamepad" transform="translate(0 1272)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
     <text class="heading" x="18" y="32">Gamepad</text>
+    <text class="trackball" x="483" y="162">Trackball</text>
+    <text class="trackball" x="483" y="183">← → Move cursor left / right</text>
+    <text class="trackball" x="483" y="203">↑ ↓ Move cursor up / down</text>
     <g><title>0: &amp;gp GP_UP</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">JS ↑</text></g>
     <g><title>1: &amp;gp GP_L</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">JS L</text></g>
     <g><title>2: &amp;gp GP_Y</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">JS Y</text></g>
@@ -249,6 +259,9 @@
   <g id="mouse" transform="translate(0 1908)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
     <text class="heading" x="18" y="32">Mouse</text>
+    <text class="trackball" x="483" y="162">Trackball</text>
+    <text class="trackball" x="483" y="183">← → Scroll left / right</text>
+    <text class="trackball" x="483" y="203">↑ ↓ Scroll up / down</text>
     <g><title>0: &amp;cursor 2</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">Mouse ↑</text></g>
     <g class="transparent"><title>1: &amp;trans</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">▽</text></g>
     <g class="transparent"><title>2: &amp;trans</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">▽</text></g>
