@@ -28,7 +28,7 @@
     <g><title>10: &amp;kp DOWN</title><rect class="key" x="80.0" y="171.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="182.0">10</text><text class="legend" x="108.0" y="203.0">↓</text></g>
     <g><title>11: &amp;kp ESC</title><rect class="key" x="20.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="101.0" y="272.0">11</text><text class="legend" x="63.0" y="293.0">Esc</text></g>
     <g><title>12: &amp;select_scroll</title><rect class="key" x="140.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="221.0" y="272.0">12</text><text class="legend" x="183.0" y="289.0">Select</text><text class="secondary" x="183.0" y="303.0">+ scroll</text></g>
-    <g><title>13: &amp;kp LGUI</title><rect class="key" x="230.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="311.0" y="272.0">13</text><text class="legend" x="273.0" y="293.0">Super</text></g>
+    <g><title>13: &amp;kp LGUI</title><rect class="key" x="230.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="311.0" y="272.0">13</text><text class="legend" x="273.0" y="293.0">L Super</text></g>
     <g><title>14: &amp;volume</title><rect class="key" x="380.0" y="261.0" width="56.0" height="56.0" rx="5"/><text class="position" x="431.0" y="272.0">14</text><text class="legend" x="408.0" y="289.0">Vol−</text><text class="secondary" x="408.0" y="303.0">⇧ Vol+</text></g>
     <g><title>15: &amp;kp LBKT</title><rect class="key" x="440.0" y="261.0" width="56.0" height="56.0" rx="5"/><text class="position" x="491.0" y="272.0">15</text><text class="legend" x="468.0" y="293.0">[</text></g>
     <g><title>16: &amp;kp RBKT</title><rect class="key" x="500.0" y="261.0" width="56.0" height="56.0" rx="5"/><text class="position" x="551.0" y="272.0">16</text><text class="legend" x="528.0" y="293.0">]</text></g>
@@ -84,9 +84,9 @@
     <g><title>66: &amp;kp RSFT</title><rect class="key" x="650.0" y="501.0" width="101.0" height="56.0" rx="5"/><text class="position" x="746.0" y="512.0">66</text><text class="legend" x="700.5" y="533.0">Shift</text></g>
     <g><title>67: &amp;mo 1</title><rect class="key" x="50.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="116.0" y="572.0">67</text><text class="legend" x="85.5" y="593.0">Fn</text></g>
     <g><title>68: &amp;kp LCTRL</title><rect class="key" x="125.0" y="561.0" width="86.0" height="56.0" rx="5"/><text class="position" x="206.0" y="572.0">68</text><text class="legend" x="168.0" y="593.0">Ctrl</text></g>
-    <g><title>69: &amp;kp LALT</title><rect class="key" x="215.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="281.0" y="572.0">69</text><text class="legend" x="250.5" y="593.0">Alt</text></g>
+    <g><title>69: &amp;kp LALT</title><rect class="key" x="215.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="281.0" y="572.0">69</text><text class="legend" x="250.5" y="593.0">L Alt</text></g>
     <g><title>70: &amp;kp SPACE</title><rect class="key" x="290.0" y="561.0" width="221.0" height="56.0" rx="5"/><text class="position" x="506.0" y="572.0">70</text><text class="legend" x="400.5" y="593.0">Space</text></g>
-    <g><title>71: &amp;kp RALT</title><rect class="key" x="515.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="581.0" y="572.0">71</text><text class="legend" x="550.5" y="593.0">Alt</text></g>
+    <g><title>71: &amp;kp RALT</title><rect class="key" x="515.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="581.0" y="572.0">71</text><text class="legend" x="550.5" y="593.0">R Alt</text></g>
     <g><title>72: &amp;kp RCTRL</title><rect class="key" x="590.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="656.0" y="572.0">72</text><text class="legend" x="625.5" y="593.0">Ctrl</text></g>
     <g><title>73: &amp;mo 1</title><rect class="key" x="665.0" y="561.0" width="56.0" height="56.0" rx="5"/><text class="position" x="716.0" y="572.0">73</text><text class="legend" x="693.0" y="593.0">Fn</text></g>
   </g>
@@ -162,9 +162,9 @@
     <g class="transparent"><title>66: &amp;trans</title><rect class="key" x="650.0" y="501.0" width="101.0" height="56.0" rx="5"/><text class="position" x="746.0" y="512.0">66</text><text class="legend" x="700.5" y="533.0">▽</text></g>
     <g><title>67: &amp;sys_reset</title><rect class="key" x="50.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="116.0" y="572.0">67</text><text class="legend" x="85.5" y="593.0">Reboot</text></g>
     <g class="transparent"><title>68: &amp;trans</title><rect class="key" x="125.0" y="561.0" width="86.0" height="56.0" rx="5"/><text class="position" x="206.0" y="572.0">68</text><text class="legend" x="168.0" y="593.0">▽</text></g>
-    <g><title>69: &amp;kp LGUI</title><rect class="key" x="215.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="281.0" y="572.0">69</text><text class="legend" x="250.5" y="593.0">Super</text></g>
+    <g><title>69: &amp;kp LGUI</title><rect class="key" x="215.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="281.0" y="572.0">69</text><text class="legend" x="250.5" y="593.0">L Super</text></g>
     <g><title>70: &amp;backlight_cycle</title><rect class="key" x="290.0" y="561.0" width="221.0" height="56.0" rx="5"/><text class="position" x="506.0" y="572.0">70</text><text class="legend" x="400.5" y="593.0">Light</text></g>
-    <g><title>71: &amp;kp RGUI</title><rect class="key" x="515.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="581.0" y="572.0">71</text><text class="legend" x="550.5" y="593.0">Super</text></g>
+    <g><title>71: &amp;kp RGUI</title><rect class="key" x="515.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="581.0" y="572.0">71</text><text class="legend" x="550.5" y="593.0">R Super</text></g>
     <g class="transparent"><title>72: &amp;trans</title><rect class="key" x="590.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="656.0" y="572.0">72</text><text class="legend" x="625.5" y="593.0">▽</text></g>
     <g><title>73: &amp;sys_reset</title><rect class="key" x="665.0" y="561.0" width="56.0" height="56.0" rx="5"/><text class="position" x="716.0" y="572.0">73</text><text class="legend" x="693.0" y="593.0">Reboot</text></g>
   </g>

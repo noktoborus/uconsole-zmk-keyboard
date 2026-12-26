@@ -15,11 +15,11 @@ WIDTH = 824
 KEY_NAMES = {
     "UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→",
     "K_MENU": "Menu", "SYSREQ": "SysRq", "C_AC_BACK": "Back", "C_AC_FORWARD": "Forward",
-    "ESC": "Esc", "LGUI": "Super", "RGUI": "Super", "LBKT": "[", "RBKT": "]",
+    "ESC": "Esc", "LGUI": "L Super", "RGUI": "R Super", "LBKT": "[", "RBKT": "]",
     "FSLH": "/", "MINUS": "-", "EQUAL": "=", "BSLH": chr(92), "GRAVE": chr(96),
     "BSPC": "Bksp", "TAB": "Tab", "SQT": "'", "SEMI": ";", "ENTER": "Enter",
     "LSFT": "Shift", "RSFT": "Shift", "COMMA": ",", "DOT": ".", "LCTRL": "Ctrl",
-    "RCTRL": "Ctrl", "LALT": "Alt", "RALT": "Alt", "SPACE": "Space", "PG_UP": "PgUp",
+    "RCTRL": "Ctrl", "LALT": "L Alt", "RALT": "R Alt", "SPACE": "Space", "PG_UP": "PgUp",
     "PG_DN": "PgDn", "HOME": "Home", "END": "End", "PRINTSCREEN": "PrtSc",
     "PAUSE_BREAK": "Pause", "C_MUTE": "Mute", "DEL": "Delete", "CAPS": "Caps",
     "INS": "Insert", "C_AC_CUT": "Cut", "C_AC_COPY": "Copy", "C_AC_PASTE": "Paste",
