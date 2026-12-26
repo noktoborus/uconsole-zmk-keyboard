@@ -16,23 +16,25 @@ See the [example diff](keymap.md#add-a-custom-layer) to add a layer.
 ## Mode changes
 
 Normal uses the Base layer. Hold Select in Normal for temporary Mouse
-control. Release it to return to Normal. The table shows mode changes
-with Select released before each combo.
+control. Release it to return to Normal.
 
 Mouse turns the trackball into a scroll wheel. The arrows move the pointer
 or scroll while Fn is held. All other keys keep their Base and Fn bindings.
 Fn + trackball click changes the
 [Raw setting](../README.md#mouse-layer) for the arrows in Mouse.
 
-| Current mode | All four arrows | Select + Start | After reboot |
+| Current mode | All four arrows | Fn + G | After reboot |
 | --- | --- | --- | --- |
 | Normal | Mouse | Gamepad | Normal |
 | Mouse | Normal | Gamepad | Normal |
 | Gamepad | Gamepad | Normal | Gamepad |
 
-Press the keys of a combo within 50 ms. In Gamepad the arrows stay
-gamepad controls. Wait a second after switching Gamepad on or off
-for the keyboard to save the change.
+Fn + G uses `&tog 2` on the Fn layer. Keep G and both Fn keys transparent
+on Gamepad and Mouse so the shortcut works in both modes. Keep Select
+and Start bound to `&gp GP_SELECT` and `&gp GP_START` on Gamepad.
+
+See [key combinations](../README.md#key-combinations) for timing and
+which settings survive a reboot.
 
 ## Remove a layer
 

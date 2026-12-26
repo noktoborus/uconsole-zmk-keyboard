@@ -51,6 +51,7 @@ Numbers show positions in `bindings`, starting from 0. Blue keys change layers.
 | --- | --- |
 | `A` | Send the A keycode. |
 | ▲ Fn or ▲ Mouse | Use the layer while holding the key. |
+| Gamepad / Toggle | Press once to enter Gamepad and again to leave it. |
 | JS | Send a gamepad input. |
 | ▽ | Use the binding on the next active layer below. |
 | `none` | Do nothing. |
@@ -59,17 +60,26 @@ Numbers show positions in `bindings`, starting from 0. Blue keys change layers.
 
 | Keys | Action |
 | --- | --- |
+| Fn + G | Toggle Gamepad with either Fn key. Entering Gamepad turns off Mouse. |
 | Hold Select in Base | Use Mouse while held. Select sends no key to the host. |
 | Hold Fn and move the trackball | Scroll horizontally or vertically. |
-| All four arrows within 50 ms | Toggle Mouse. Disabled in Gamepad. |
 | Fn + middle click | Toggle Keyboard Raw in Mouse or Trackball Raw in other layers. |
-| Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base and Mouse only. |
-| Select + Start within 50 ms | Toggle Gamepad. Entering Gamepad turns off Mouse. |
 | Fn + W | Send F18 for a host Wi-Fi shortcut (Sway keycode 196). |
 | Fn + B | Send F19 for a host Bluetooth shortcut (Sway keycode 197). |
 | Shift + Volume | Raise volume. Either Shift works. |
 | Fn + Esc | Send F23 on lock and F22 on unlock. Uses the physical Fn and Esc positions. |
 | Hold one Fn and press the other | Reboot the keyboard and open the short DFU window. [Recovery guide](docs/unbrick.md). |
+
+In Gamepad, Select and Start work independently. Pressing them together
+sends both buttons to the game.
+
+Only two combinations require pressing the keys within 50 ms.
+Both work in Base and Mouse.
+
+| Keys | Action |
+| --- | --- |
+| All four arrows | Toggle Mouse. |
+| Left + right mouse buttons | Hold the middle mouse button until either button is released. |
 
 The keyboard uses Zephyr NVS to save the selected backlight level,
 Trackball Raw, Keyboard Raw and Gamepad in flash. Wait a second after a change

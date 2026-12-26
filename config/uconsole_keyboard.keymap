@@ -67,12 +67,6 @@
                              UCONSOLE_POS_RIGHT UCONSOLE_POS_DOWN>;
             bindings = <&tog 3>;
         };
-
-        combo_gamepad {
-            timeout-ms = <50>;
-            key-positions = <UCONSOLE_POS_SELECT UCONSOLE_POS_START>;
-            bindings = <&tog 2>;
-        };
     };
 
     keymap {
@@ -106,7 +100,7 @@
                 &kp F9  &kp F10  &kp DEL  &kp CAPS  &none  &kp F18
                 &none  &none  &none  &none  &kp PG_UP  &kp INS
                 &none  &none  &none  &none  &none  &none
-                &none  &none  &kp HOME  &kp END  &kp PG_DN  &none
+                &none  &tog 2  &kp HOME  &kp END  &kp PG_DN  &none
                 &none  &trans  &trans  &none  &kp C_AC_CUT  &kp C_AC_COPY
                 &kp C_AC_PASTE  &kp F19  &none  &none  &kp C_BRI_DN  &kp C_BRI_UP
                 &trans  &sys_reset  &trans  &kp LGUI  &backlight_cycle  &kp RGUI

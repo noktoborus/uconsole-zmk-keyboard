@@ -12,7 +12,5 @@ clears pending motion and glide.
 
 To move the temporary Mouse key, swap `&mo 3` with another binding in
 the Base layer of [uconsole_keyboard.keymap](../config/uconsole_keyboard.keymap).
-Select+Start still uses the physical Select and Start positions to toggle
-Gamepad.
 
 Rebuild and flash. See the [build instructions](../README.md#build-and-flash).
