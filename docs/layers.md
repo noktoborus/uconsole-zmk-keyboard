@@ -15,8 +15,13 @@ See the [example diff](keymap.md#add-a-custom-layer) to add a layer.
 
 ## Mode changes
 
-Normal uses the Base layer. Mouse changes only the four arrows. All other
-keys keep their Base and Fn bindings. Fn + trackball click changes the
+Normal uses the Base layer. Hold Select in Normal for temporary Mouse
+control. Release it to return to Normal. The table shows mode changes
+with Select released before each combo.
+
+Mouse turns the trackball into a scroll wheel. The arrows move the pointer
+or scroll while Fn is held. All other keys keep their Base and Fn bindings.
+Fn + trackball click changes the
 [Raw setting](../README.md#mouse-layer) for the arrows in Mouse.
 
 | Current mode | All four arrows | Select + Start | After reboot |

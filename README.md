@@ -53,7 +53,8 @@ an assigned action do nothing (`none`).
 
 | Keys | Action |
 | --- | --- |
-| Hold Fn or Select and move the trackball | Scroll horizontally or vertically. [Change the scroll key](docs/trackball-scroll.md). |
+| Hold Select in Base | Use Mouse while held. Select sends no key to the host. |
+| Hold Fn and move the trackball | Scroll horizontally or vertically. |
 | All four arrows within 50 ms | Toggle Mouse. Disabled in Gamepad. |
 | Fn + middle click | Toggle Keyboard Raw in Mouse or Trackball Raw in other layers. |
 | Left + right mouse buttons within 50 ms | Hold the middle mouse button until either button is released. Base and Mouse only. |
@@ -71,13 +72,15 @@ start unlocked.
 
 ## Mouse layer
 
-Press all four arrows together to switch between normal arrows and
-pointer movement. A single arrow can take up to 50 ms to respond while the keyboard
+Hold Select for temporary Mouse control. Press all four arrows together
+to keep Mouse on or turn it off. Releasing Select leaves a latched Mouse
+layer on. A single arrow can take up to 50 ms to respond while the keyboard
 waits for the other arrows. A reboot from Mouse returns to Normal.
 See [mode changes](docs/layers.md#mode-changes) for all transitions.
 
 Hold two arrows to move diagonally. Opposite arrows cancel each other.
-Hold Fn or Select to scroll. Release the arrows to stop without glide.
+The trackball scrolls in Mouse. Hold Fn to scroll with the arrows too.
+Release the arrows to stop without glide.
 
 In Mouse, hold Fn and press the trackball to switch between two speeds.
 
@@ -107,5 +110,5 @@ locked or the chosen brightness is zero.
 - [Add or remove layers](docs/layers.md)
 - [Recover the keyboard firmware](docs/unbrick.md)
 - [Trackball acceleration](docs/trackball.md)
-- [Change the trackball scroll key](docs/trackball-scroll.md)
+- [Trackball scrolling and the Mouse key](docs/trackball-scroll.md)
 - [Disable the touchscreen with Fn+Esc in Sway](docs/sway.md)

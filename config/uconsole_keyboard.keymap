@@ -24,11 +24,6 @@
             #binding-cells = <1>;
         };
 
-        scroll_hold: scroll-hold {
-            compatible = "clockworkpi,uconsole-scroll-hold";
-            #binding-cells = <0>;
-        };
-
         raw_toggle: raw-toggle {
             compatible = "clockworkpi,uconsole-raw-toggle";
             #binding-cells = <0>;
@@ -42,16 +37,6 @@
         volume: volume {
             compatible = "clockworkpi,uconsole-volume";
             #binding-cells = <0>;
-        };
-
-        select_scroll: select-scroll {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings = <&macro_press &scroll_hold &kp K_SELECT>,
-                       <&macro_pause_for_release>,
-                       <&macro_release &kp K_SELECT &scroll_hold>;
         };
 
         backlight_cycle: backlight-cycle {
@@ -97,7 +82,7 @@
             bindings = <
                 &kp UP  &tb LCLK  &kp K_MENU  &kp F14  &kp LEFT  &kp RIGHT
                 &tb RCLK  &kp C_AC_BACK  &kp C_AC_FORWARD  &tb MCLK  &kp DOWN  &kp ESC
-                &select_scroll  &kp LGUI  &volume  &kp LBKT  &kp RBKT  &kp FSLH
+                &mo 3  &kp LGUI  &volume  &kp LBKT  &kp RBKT  &kp FSLH
                 &kp MINUS  &kp EQUAL  &kp BSLH  &kp GRAVE  &kp N1  &kp N2
                 &kp N3  &kp N4  &kp N5  &kp N6  &kp N7  &kp N8
                 &kp N9  &kp N0  &kp BSPC  &kp TAB  &kp Q  &kp W

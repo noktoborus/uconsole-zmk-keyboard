@@ -16,7 +16,7 @@ while it is active.
 ```diff
 --- a/config/uconsole_keyboard.keymap
 +++ b/config/uconsole_keyboard.keymap
-@@ -118,7 +118,7 @@
+@@ -103,7 +103,7 @@
                  &kp PRINTSCREEN  &kp PAUSE_BREAK  &kp C_MUTE  &kp F16  &kp F17  &kp F15
                  &kp F11  &kp F12  &kp F13  &kp F20  &kp F1  &kp F2
                  &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8
@@ -25,7 +25,7 @@ while it is active.
                  &none  &none  &none  &none  &kp PG_UP  &kp INS
                  &none  &none  &none  &none  &none  &none
                  &none  &none  &kp HOME  &kp END  &kp PG_DN  &none
-@@ -164,5 +164,23 @@
+@@ -149,5 +149,23 @@
                  &trans  &trans
              >;
          };

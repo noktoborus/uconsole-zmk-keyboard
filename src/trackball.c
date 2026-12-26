@@ -158,12 +158,14 @@ static int32_t motion_interval(int32_t x, int32_t y)
 	return MIN(horizontal, vertical);
 }
 
-static atomic_t scroll_holds;
+static bool fn_active(void)
+{
+	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer)));
+}
 
 static bool scrolling(void)
 {
-	return zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(fn_layer))) ||
-	       atomic_get(&scroll_holds) != 0;
+	return fn_active() || zmk_keymap_layer_active(DT_NODE_CHILD_IDX(DT_NODELABEL(mouse_layer)));
 }
 
 #define CURSOR_RAMP_MS 800
@@ -210,7 +212,7 @@ static void cursor_step(struct k_work *work)
 			(SLOW_INTERVAL_MS - acceleration_curve[0]) * elapsed / CURSOR_RAMP_MS;
 		accelerate(&x, &y, 2 * interval);
 	}
-	report_motion(x, y, scrolling(), false);
+	report_motion(x, y, fn_active(), false);
 	k_work_reschedule(&cursor_work, K_TIMEOUT_ABS_TICKS(k_uptime_ticks() +
 							     k_ms_to_ticks_ceil32(interval)));
 }
@@ -412,36 +414,6 @@ void uconsole_trackball_reset_motion(void)
 	atomic_set(&clear_motion, 1);
 	k_work_reschedule(&report_work, K_NO_WAIT);
 }
-
-static int scroll_press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
-{
-	ARG_UNUSED(binding);
-	ARG_UNUSED(event);
-
-	if (atomic_inc(&scroll_holds) == 0) {
-		uconsole_trackball_reset_motion();
-	}
-	return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static int scroll_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event)
-{
-	ARG_UNUSED(binding);
-	ARG_UNUSED(event);
-
-	if (atomic_dec(&scroll_holds) == 1) {
-		uconsole_trackball_reset_motion();
-	}
-	return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static const struct behavior_driver_api scroll_api = {
-	.binding_pressed = scroll_press,
-	.binding_released = scroll_release,
-};
-
-BEHAVIOR_DT_DEFINE(DT_NODELABEL(scroll_hold), NULL, NULL, NULL, NULL, POST_KERNEL,
-		   CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &scroll_api);
 
 static void capture_interval(struct axis_timing *timing, uint32_t now)
 {

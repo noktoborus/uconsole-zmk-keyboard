@@ -112,8 +112,11 @@ static int layer_changed(const zmk_event_t *event)
 {
 	const struct zmk_layer_state_changed *layer = as_zmk_layer_state_changed(event);
 
-	if (layer->layer == MOUSE_LAYER && !layer->state) {
-		uconsole_cursor_stop();
+	if (layer->layer == MOUSE_LAYER) {
+		uconsole_trackball_reset_motion();
+		if (!layer->state) {
+			uconsole_cursor_stop();
+		}
 	}
 	if (layer->layer == GAMEPAD_LAYER) {
 		if (layer->state) {
