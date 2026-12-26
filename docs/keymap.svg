@@ -11,6 +11,8 @@
     .transparent .key { fill: #fff; }
     .legend { fill: #24292e; font-size: 11px; font-weight: 700; text-anchor: middle; }
     .transparent .legend { fill: #57606a; }
+    .inactive .key { fill: none; stroke-dasharray: 4 3; stroke-opacity: 0.65; }
+    .inactive .legend, .inactive .position { fill: #737780; font-weight: 400; }
     .trackball { font-size: 13px; font-weight: 700; text-anchor: middle; }
     .position { fill: #57606a; font-size: 9px; text-anchor: end; }
     .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
@@ -20,6 +22,7 @@
         .heading, .trackball { fill: #f6f8fa; stroke: #10161d; }
         .key { fill: #242c36; }
         .transparent .key { fill: #161d26; }
+        .inactive .legend, .inactive .position { fill: #939ca7; }
         .legend { fill: #f6f8fa; }
         .layer .key { fill: #163765; stroke: #79baff; }
         .layer .legend, .layer .position, .layer .secondary { fill: #e0efff; }
@@ -148,36 +151,36 @@
     <g><title>31: &amp;kp F10</title><rect class="key" x="650.0" y="321.0" width="56.0" height="56.0" rx="5"/><text class="position" x="701.0" y="332.0">31</text><text class="legend" x="678.0" y="353.0">F10</text></g>
     <g><title>32: &amp;kp DEL</title><rect class="key" x="710.0" y="321.0" width="86.0" height="56.0" rx="5"/><text class="position" x="791.0" y="332.0">32</text><text class="legend" x="753.0" y="353.0">Delete</text></g>
     <g><title>33: &amp;kp CAPS</title><rect class="key" x="20.0" y="381.0" width="71.0" height="56.0" rx="5"/><text class="position" x="86.0" y="392.0">33</text><text class="legend" x="55.5" y="413.0">Caps</text></g>
-    <g><title>34: &amp;none</title><rect class="key" x="95.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="146.0" y="392.0">34</text><text class="legend" x="123.0" y="413.0">none</text></g>
+    <g class="inactive"><title>34: &amp;none</title><rect class="key" x="95.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="146.0" y="392.0">34</text><text class="legend" x="123.0" y="413.0">none</text></g>
     <g><title>35: &amp;kp F18</title><rect class="key" x="155.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="206.0" y="392.0">35</text><text class="legend" x="183.0" y="413.0">F18</text></g>
-    <g><title>36: &amp;none</title><rect class="key" x="215.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="392.0">36</text><text class="legend" x="243.0" y="413.0">none</text></g>
-    <g><title>37: &amp;none</title><rect class="key" x="275.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="326.0" y="392.0">37</text><text class="legend" x="303.0" y="413.0">none</text></g>
-    <g><title>38: &amp;none</title><rect class="key" x="335.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="386.0" y="392.0">38</text><text class="legend" x="363.0" y="413.0">none</text></g>
-    <g><title>39: &amp;none</title><rect class="key" x="395.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="446.0" y="392.0">39</text><text class="legend" x="423.0" y="413.0">none</text></g>
+    <g class="inactive"><title>36: &amp;none</title><rect class="key" x="215.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="392.0">36</text><text class="legend" x="243.0" y="413.0">none</text></g>
+    <g class="inactive"><title>37: &amp;none</title><rect class="key" x="275.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="326.0" y="392.0">37</text><text class="legend" x="303.0" y="413.0">none</text></g>
+    <g class="inactive"><title>38: &amp;none</title><rect class="key" x="335.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="386.0" y="392.0">38</text><text class="legend" x="363.0" y="413.0">none</text></g>
+    <g class="inactive"><title>39: &amp;none</title><rect class="key" x="395.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="446.0" y="392.0">39</text><text class="legend" x="423.0" y="413.0">none</text></g>
     <g><title>40: &amp;kp PG_UP</title><rect class="key" x="455.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="506.0" y="392.0">40</text><text class="legend" x="483.0" y="413.0">PgUp</text></g>
     <g><title>41: &amp;kp INS</title><rect class="key" x="515.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="566.0" y="392.0">41</text><text class="legend" x="543.0" y="413.0">Insert</text></g>
-    <g><title>42: &amp;none</title><rect class="key" x="575.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="626.0" y="392.0">42</text><text class="legend" x="603.0" y="413.0">none</text></g>
-    <g><title>43: &amp;none</title><rect class="key" x="635.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="686.0" y="392.0">43</text><text class="legend" x="663.0" y="413.0">none</text></g>
-    <g><title>44: &amp;none</title><rect class="key" x="50.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="101.0" y="452.0">44</text><text class="legend" x="78.0" y="473.0">none</text></g>
-    <g><title>45: &amp;none</title><rect class="key" x="110.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="161.0" y="452.0">45</text><text class="legend" x="138.0" y="473.0">none</text></g>
-    <g><title>46: &amp;none</title><rect class="key" x="170.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="221.0" y="452.0">46</text><text class="legend" x="198.0" y="473.0">none</text></g>
-    <g><title>47: &amp;none</title><rect class="key" x="230.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="281.0" y="452.0">47</text><text class="legend" x="258.0" y="473.0">none</text></g>
-    <g><title>48: &amp;none</title><rect class="key" x="290.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="341.0" y="452.0">48</text><text class="legend" x="318.0" y="473.0">none</text></g>
+    <g class="inactive"><title>42: &amp;none</title><rect class="key" x="575.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="626.0" y="392.0">42</text><text class="legend" x="603.0" y="413.0">none</text></g>
+    <g class="inactive"><title>43: &amp;none</title><rect class="key" x="635.0" y="381.0" width="56.0" height="56.0" rx="5"/><text class="position" x="686.0" y="392.0">43</text><text class="legend" x="663.0" y="413.0">none</text></g>
+    <g class="inactive"><title>44: &amp;none</title><rect class="key" x="50.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="101.0" y="452.0">44</text><text class="legend" x="78.0" y="473.0">none</text></g>
+    <g class="inactive"><title>45: &amp;none</title><rect class="key" x="110.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="161.0" y="452.0">45</text><text class="legend" x="138.0" y="473.0">none</text></g>
+    <g class="inactive"><title>46: &amp;none</title><rect class="key" x="170.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="221.0" y="452.0">46</text><text class="legend" x="198.0" y="473.0">none</text></g>
+    <g class="inactive"><title>47: &amp;none</title><rect class="key" x="230.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="281.0" y="452.0">47</text><text class="legend" x="258.0" y="473.0">none</text></g>
+    <g class="inactive"><title>48: &amp;none</title><rect class="key" x="290.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="341.0" y="452.0">48</text><text class="legend" x="318.0" y="473.0">none</text></g>
     <g class="layer"><title>49: &amp;tog 2</title><rect class="key" x="350.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="401.0" y="452.0">49</text><text class="legend" x="378.0" y="469.0">Gamepad</text><text class="secondary" x="378.0" y="483.0">Toggle</text></g>
     <g><title>50: &amp;kp HOME</title><rect class="key" x="410.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="461.0" y="452.0">50</text><text class="legend" x="438.0" y="473.0">Home</text></g>
     <g><title>51: &amp;kp END</title><rect class="key" x="470.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="521.0" y="452.0">51</text><text class="legend" x="498.0" y="473.0">End</text></g>
     <g><title>52: &amp;kp PG_DN</title><rect class="key" x="530.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="581.0" y="452.0">52</text><text class="legend" x="558.0" y="473.0">PgDn</text></g>
-    <g><title>53: &amp;none</title><rect class="key" x="590.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="641.0" y="452.0">53</text><text class="legend" x="618.0" y="473.0">none</text></g>
-    <g><title>54: &amp;none</title><rect class="key" x="650.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="701.0" y="452.0">54</text><text class="legend" x="678.0" y="473.0">none</text></g>
+    <g class="inactive"><title>53: &amp;none</title><rect class="key" x="590.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="641.0" y="452.0">53</text><text class="legend" x="618.0" y="473.0">none</text></g>
+    <g class="inactive"><title>54: &amp;none</title><rect class="key" x="650.0" y="441.0" width="56.0" height="56.0" rx="5"/><text class="position" x="701.0" y="452.0">54</text><text class="legend" x="678.0" y="473.0">none</text></g>
     <g class="transparent"><title>55: &amp;trans</title><rect class="key" x="710.0" y="441.0" width="101.0" height="56.0" rx="5"/><text class="position" x="806.0" y="452.0">55</text><text class="legend" x="760.5" y="473.0">▽</text></g>
     <g class="transparent"><title>56: &amp;trans</title><rect class="key" x="20.0" y="501.0" width="86.0" height="56.0" rx="5"/><text class="position" x="101.0" y="512.0">56</text><text class="legend" x="63.0" y="533.0">▽</text></g>
-    <g><title>57: &amp;none</title><rect class="key" x="110.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="161.0" y="512.0">57</text><text class="legend" x="138.0" y="533.0">none</text></g>
+    <g class="inactive"><title>57: &amp;none</title><rect class="key" x="110.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="161.0" y="512.0">57</text><text class="legend" x="138.0" y="533.0">none</text></g>
     <g><title>58: &amp;kp C_AC_CUT</title><rect class="key" x="170.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="221.0" y="512.0">58</text><text class="legend" x="198.0" y="533.0">Cut</text></g>
     <g><title>59: &amp;kp C_AC_COPY</title><rect class="key" x="230.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="281.0" y="512.0">59</text><text class="legend" x="258.0" y="533.0">Copy</text></g>
     <g><title>60: &amp;kp C_AC_PASTE</title><rect class="key" x="290.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="341.0" y="512.0">60</text><text class="legend" x="318.0" y="533.0">Paste</text></g>
     <g><title>61: &amp;kp F19</title><rect class="key" x="350.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="401.0" y="512.0">61</text><text class="legend" x="378.0" y="533.0">F19</text></g>
-    <g><title>62: &amp;none</title><rect class="key" x="410.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="461.0" y="512.0">62</text><text class="legend" x="438.0" y="533.0">none</text></g>
-    <g><title>63: &amp;none</title><rect class="key" x="470.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="521.0" y="512.0">63</text><text class="legend" x="498.0" y="533.0">none</text></g>
+    <g class="inactive"><title>62: &amp;none</title><rect class="key" x="410.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="461.0" y="512.0">62</text><text class="legend" x="438.0" y="533.0">none</text></g>
+    <g class="inactive"><title>63: &amp;none</title><rect class="key" x="470.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="521.0" y="512.0">63</text><text class="legend" x="498.0" y="533.0">none</text></g>
     <g><title>64: &amp;kp C_BRI_DN</title><rect class="key" x="530.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="581.0" y="512.0">64</text><text class="legend" x="558.0" y="533.0">Bri−</text></g>
     <g><title>65: &amp;kp C_BRI_UP</title><rect class="key" x="590.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="641.0" y="512.0">65</text><text class="legend" x="618.0" y="533.0">Bri+</text></g>
     <g class="transparent"><title>66: &amp;trans</title><rect class="key" x="650.0" y="501.0" width="101.0" height="56.0" rx="5"/><text class="position" x="746.0" y="512.0">66</text><text class="legend" x="700.5" y="533.0">▽</text></g>
