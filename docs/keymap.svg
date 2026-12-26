@@ -3,15 +3,24 @@
   <desc id="description">Base, Fn, Gamepad and Mouse in physical key order. Each key shows its zero-based binding position. The trackball moves the cursor in Base and Gamepad and scrolls in Fn and Mouse.</desc>
   <style>
     svg { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    .panel { fill: #fff; stroke: #c9cccf; }
-    .heading { fill: #24292e; font-size: 19px; font-weight: 700; }
-    .key { fill: #f6f8fa; stroke: #c9cccf; }
+    .panel { fill: none; stroke: #89939e; }
+    .heading, .trackball { fill: #17212b; stroke: #fff; stroke-width: 3px;
+        stroke-linejoin: round; paint-order: stroke fill; }
+    .heading { font-size: 19px; font-weight: 700; }
+    .key { fill: #f6f8fa; stroke: #89939e; }
     .transparent .key { fill: #fff; }
-    .legend { fill: #24292e; font-size: 11px; text-anchor: middle; }
+    .legend { fill: #24292e; font-size: 11px; font-weight: 700; text-anchor: middle; }
     .transparent .legend { fill: #57606a; }
-    .trackball { fill: #24292e; font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .trackball { font-size: 13px; font-weight: 700; text-anchor: middle; }
     .position { fill: #57606a; font-size: 9px; text-anchor: end; }
     .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+        .heading, .trackball { fill: #f6f8fa; stroke: #10161d; }
+        .key { fill: #242c36; }
+        .transparent .key { fill: #161d26; }
+        .legend { fill: #f6f8fa; }
+        .transparent .legend, .position, .secondary { fill: #bdc7d2; }
+    }
   </style>
   <g id="base" transform="translate(0 0)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>
