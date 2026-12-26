@@ -14,11 +14,15 @@
     .trackball { font-size: 13px; font-weight: 700; text-anchor: middle; }
     .position { fill: #57606a; font-size: 9px; text-anchor: end; }
     .secondary { fill: #57606a; font-size: 9px; text-anchor: middle; }
+    .layer .key { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+    .layer .legend, .layer .position, .layer .secondary { fill: #153e91; }
     @media (prefers-color-scheme: dark) {
         .heading, .trackball { fill: #f6f8fa; stroke: #10161d; }
         .key { fill: #242c36; }
         .transparent .key { fill: #161d26; }
         .legend { fill: #f6f8fa; }
+        .layer .key { fill: #163765; stroke: #79baff; }
+        .layer .legend, .layer .position, .layer .secondary { fill: #e0efff; }
         .transparent .legend, .position, .secondary { fill: #bdc7d2; }
     }
   </style>
@@ -28,6 +32,7 @@
     <text class="trackball" x="483" y="162">Trackball</text>
     <text class="trackball" x="483" y="183">← → Move cursor left / right</text>
     <text class="trackball" x="483" y="203">↑ ↓ Move cursor up / down</text>
+    <text class="trackball" x="574" y="31">A = send keycode   ·   ▲ = hold to activate layer</text>
     <g><title>0: &amp;kp UP</title><rect class="key" x="80.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="62.0">0</text><text class="legend" x="108.0" y="83.0">↑</text></g>
     <g><title>1: &amp;tb LCLK</title><rect class="key" x="215.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="266.0" y="62.0">1</text><text class="legend" x="243.0" y="83.0">LMB</text></g>
     <g><title>2: &amp;kp K_MENU</title><rect class="key" x="560.0" y="51.0" width="56.0" height="56.0" rx="5"/><text class="position" x="611.0" y="62.0">2</text><text class="legend" x="588.0" y="83.0">Menu</text></g>
@@ -40,7 +45,7 @@
     <g><title>9: &amp;tb MCLK</title><rect class="key" x="455.0" y="81.0" width="56.0" height="56.0" rx="5"/><text class="position" x="506.0" y="92.0">9</text><text class="legend" x="483.0" y="113.0">MMB</text></g>
     <g><title>10: &amp;kp DOWN</title><rect class="key" x="80.0" y="171.0" width="56.0" height="56.0" rx="5"/><text class="position" x="131.0" y="182.0">10</text><text class="legend" x="108.0" y="203.0">↓</text></g>
     <g><title>11: &amp;kp ESC</title><rect class="key" x="20.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="101.0" y="272.0">11</text><text class="legend" x="63.0" y="293.0">Esc</text></g>
-    <g><title>12: &amp;mo 3</title><rect class="key" x="140.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="221.0" y="272.0">12</text><text class="legend" x="183.0" y="289.0">Select</text><text class="secondary" x="183.0" y="303.0">Hold Mouse</text></g>
+    <g class="layer"><title>12: &amp;mo 3</title><rect class="key" x="140.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="221.0" y="272.0">12</text><text class="legend" x="183.0" y="293.0">▲ Mouse</text></g>
     <g><title>13: &amp;kp LGUI</title><rect class="key" x="230.0" y="261.0" width="86.0" height="56.0" rx="5"/><text class="position" x="311.0" y="272.0">13</text><text class="legend" x="273.0" y="293.0">L Super</text></g>
     <g><title>14: &amp;volume</title><rect class="key" x="380.0" y="261.0" width="56.0" height="56.0" rx="5"/><text class="position" x="431.0" y="272.0">14</text><text class="legend" x="408.0" y="289.0">Vol−</text><text class="secondary" x="408.0" y="303.0">⇧ Vol+</text></g>
     <g><title>15: &amp;kp LBKT</title><rect class="key" x="440.0" y="261.0" width="56.0" height="56.0" rx="5"/><text class="position" x="491.0" y="272.0">15</text><text class="legend" x="468.0" y="293.0">[</text></g>
@@ -95,13 +100,13 @@
     <g><title>64: &amp;kp COMMA</title><rect class="key" x="530.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="581.0" y="512.0">64</text><text class="legend" x="558.0" y="533.0">,</text></g>
     <g><title>65: &amp;kp DOT</title><rect class="key" x="590.0" y="501.0" width="56.0" height="56.0" rx="5"/><text class="position" x="641.0" y="512.0">65</text><text class="legend" x="618.0" y="533.0">.</text></g>
     <g><title>66: &amp;kp RSFT</title><rect class="key" x="650.0" y="501.0" width="101.0" height="56.0" rx="5"/><text class="position" x="746.0" y="512.0">66</text><text class="legend" x="700.5" y="533.0">Shift</text></g>
-    <g><title>67: &amp;mo 1</title><rect class="key" x="50.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="116.0" y="572.0">67</text><text class="legend" x="85.5" y="593.0">Fn</text></g>
+    <g class="layer"><title>67: &amp;mo 1</title><rect class="key" x="50.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="116.0" y="572.0">67</text><text class="legend" x="85.5" y="593.0">▲ Fn</text></g>
     <g><title>68: &amp;kp LCTRL</title><rect class="key" x="125.0" y="561.0" width="86.0" height="56.0" rx="5"/><text class="position" x="206.0" y="572.0">68</text><text class="legend" x="168.0" y="593.0">Ctrl</text></g>
     <g><title>69: &amp;kp LALT</title><rect class="key" x="215.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="281.0" y="572.0">69</text><text class="legend" x="250.5" y="593.0">L Alt</text></g>
     <g><title>70: &amp;kp SPACE</title><rect class="key" x="290.0" y="561.0" width="221.0" height="56.0" rx="5"/><text class="position" x="506.0" y="572.0">70</text><text class="legend" x="400.5" y="593.0">Space</text></g>
     <g><title>71: &amp;kp RALT</title><rect class="key" x="515.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="581.0" y="572.0">71</text><text class="legend" x="550.5" y="593.0">R Alt</text></g>
     <g><title>72: &amp;kp RCTRL</title><rect class="key" x="590.0" y="561.0" width="71.0" height="56.0" rx="5"/><text class="position" x="656.0" y="572.0">72</text><text class="legend" x="625.5" y="593.0">Ctrl</text></g>
-    <g><title>73: &amp;mo 1</title><rect class="key" x="665.0" y="561.0" width="56.0" height="56.0" rx="5"/><text class="position" x="716.0" y="572.0">73</text><text class="legend" x="693.0" y="593.0">Fn</text></g>
+    <g class="layer"><title>73: &amp;mo 1</title><rect class="key" x="665.0" y="561.0" width="56.0" height="56.0" rx="5"/><text class="position" x="716.0" y="572.0">73</text><text class="legend" x="693.0" y="593.0">▲ Fn</text></g>
   </g>
   <g id="fn" transform="translate(0 636)">
     <rect class="panel" x="1" y="1" width="822" height="624" rx="8"/>

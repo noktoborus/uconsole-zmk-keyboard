@@ -54,6 +54,10 @@ while it is active.
 Keep Q and both Fn positions transparent in `custom` so Fn+Q can also
 turn it off.
 
+To include the new layer in the diagram, append `("custom", "Custom")`
+to `LAYERS` in [draw-keymap](../scripts/draw-keymap). Keep the entries in
+keymap order. Then [regenerate the diagram](../README.md#default-keymap).
+
 [Rebuild and flash](../README.md#build-and-flash). Test by pressing Fn+Q, releasing Fn,
 and pressing W. Toggle again to restore the usual W binding.
 
